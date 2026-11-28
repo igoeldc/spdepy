@@ -22,8 +22,8 @@
 - [x] Implement single-path simulation
 - [x] Support explicit, fixed-step, and fixed-count temporal grids
 - [x] Support spectral and callable initial conditions
-- [ ] Implement simulation result interfaces
-- [ ] Implement spatiotemporal solution reconstruction
+- [x] Implement simulation result interfaces
+- [x] Implement spatiotemporal solution reconstruction
 - [ ] Implement basic visualization
 - [ ] Validate against analytical benchmarks
 - [ ] Finalize the initial public API
