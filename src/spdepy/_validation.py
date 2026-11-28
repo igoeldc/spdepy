@@ -20,6 +20,13 @@ def valid_number(name: str, value: object, num_type: type) -> None:
         )
 
 
+def valid_int(name: str, value: int) -> int:
+    valid_not_bool(name, value)
+    valid_number(name, value, Integral)
+
+    return int(value)
+
+
 def valid_pos_int(name: str, value: int) -> int:
     valid_not_bool(name, value)
     valid_number(name, value, Integral)

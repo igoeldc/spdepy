@@ -1,11 +1,8 @@
-from numbers import Integral
-
 import numpy as np
 from numpy.typing import ArrayLike
 
 from spdepy._validation import (
-    valid_not_bool,
-    valid_number,
+    valid_int,
     valid_real,
     valid_real_array,
     valid_times,
@@ -81,9 +78,7 @@ class SimulationResult:
 
     def snapshot(self, time_index: int, xs: ArrayLike) -> np.ndarray:
         """Return the solution at a specific time index."""
-        valid_not_bool("time_index", time_index)
-        valid_number("time_index", time_index, Integral)
-        time_index = int(time_index)
+        time_index = valid_int("time_index", time_index)
         if not (-self.num_times <= time_index < self.num_times):
             raise IndexError(
                 f"Invalid time index: {time_index} must be in the range [-{self.num_times}, {self.num_times})"
