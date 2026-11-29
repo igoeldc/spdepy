@@ -1,15 +1,42 @@
 [project]
 name = "spdepy"
 version = "0.0.1"
-description = "A Python library for stochastic partial differential equations"
+description = "A Python library for simulation, numerical methods, statistical inference, and filtering for stochastic partial differential equations."
 readme = "README.md"
 requires-python = ">=3.11"
 license = "BSD-3-Clause"
+license-files = ["LICENSE"]
+keywords = [
+    "SPDEs",
+    "stochastic partial differential equations",
+    "numerical methods",
+    "simulation",
+    "statistical inference",
+    "filtering",
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Education",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+]
 dependencies = [
     "matplotlib>=3.11.2",
     "numpy>=2.4.6",
     "scipy>=1.17.1",
 ]
+
+[project.urls]
+Repository = "https://github.com/igoeldc/spdepy"
+PyPI = "https://pypi.org/project/spdepy"
+Issues = "https://github.com/igoeldc/spdepy/issues"
+Documentation = "https://github.com/igoeldc/spdepy/tree/main/docs"
 
 [dependency-groups]
 dev = [
@@ -30,6 +57,10 @@ pythonpath = ["src"]
 
 [tool.ruff]
 line-length = 120
+
+[tool.ruff.format]
+docstring-code-format = true
+docstring-code-line-length = "dynamic"
 
 [tool.ruff.lint]
 extend-select = ["D201", "D202", "D204", "D211"]
