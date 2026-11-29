@@ -27,7 +27,7 @@
 - [x] Implement basic visualization
 - [x] Validate against analytical benchmarks
 - [x] Establish initial public API
-- [ ] Create introductory examples and tutorials
+- [x] Create introductory examples and tutorials
 - [ ] Publish the first functional release (v0.1.0)
 
 ## Stage 3 — General Linear SPDEs
