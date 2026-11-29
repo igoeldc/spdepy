@@ -26,7 +26,7 @@
 - [x] Implement spatiotemporal solution reconstruction
 - [x] Implement basic visualization
 - [x] Validate against analytical benchmarks
-- [ ] Finalize the initial public API
+- [x] Establish initial public API
 - [ ] Create introductory examples and tutorials
 - [ ] Publish the first functional release (v0.1.0)
 
