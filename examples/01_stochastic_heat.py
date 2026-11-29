@@ -9,13 +9,13 @@ from matplotlib import pyplot as plt
 import spdepy as spde
 
 # Simulation parameters
-NUM_MODES = 50      # Number of retained spectral modes
-THETA = 1.0         # Diffusivity
-SIGMA = 1.0         # Noise amplitude
-DT = 0.01           # Temporal sampling interval
-FINAL_TIME = 1.0    # Final simulation time
-NUM_X = 201         # Number of spatial evaluation points
-SEED = 42           # Random seed for reproducibility
+NUM_MODES = 50  # Number of retained spectral modes
+THETA = 1.0  # Diffusivity
+SIGMA = 1.0  # Noise amplitude
+DT = 0.01  # Temporal sampling interval
+FINAL_TIME = 1.0  # Final simulation time
+NUM_X = 201  # Number of spatial evaluation points
+SEED = 42  # Random seed for reproducibility
 
 # Define the spatial domain [0, pi] and homogeneous Dirichlet boundary conditions
 domain = spde.Interval(a=0, b=np.pi)
