@@ -24,8 +24,8 @@
 - [x] Support spectral and callable initial conditions
 - [x] Implement simulation result interfaces
 - [x] Implement spatiotemporal solution reconstruction
-- [ ] Implement basic visualization
-- [ ] Validate against analytical benchmarks
+- [x] Implement basic visualization
+- [x] Validate against analytical benchmarks
 - [ ] Finalize the initial public API
 - [ ] Create introductory examples and tutorials
 - [ ] Publish the first functional release (v0.1.0)
