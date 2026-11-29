@@ -564,9 +564,7 @@ def test_diffusion_eigenvalues_known(reference_model):
 
 
 def test_diffusion_eigenvalues_covariance_consistency(model):
-    expected = model.sigma * np.sqrt(
-        model.noise.covariance.eigenvalues(model.num_modes)
-    )
+    expected = model.sigma * np.sqrt(model.noise.covariance.eigenvalues(model.num_modes))
 
     np.testing.assert_allclose(
         model.diffusion_eigenvalues,
@@ -718,9 +716,7 @@ def test_diffusion_covariance_eigenvalue_consistency(model):
 def test_diffusion_covariance_trace(model):
     expected = model.sigma**2 * model.noise.covariance.trace(model.num_modes)
 
-    assert np.trace(model.diffusion_covariance) == pytest.approx(
-        expected, abs=ATOL, rel=RTOL
-    )
+    assert np.trace(model.diffusion_covariance) == pytest.approx(expected, abs=ATOL, rel=RTOL)
 
 
 @pytest.mark.parametrize("factor", [0, 0.25, 0.5, 2, 4])
@@ -1107,9 +1103,7 @@ def test_drift_reconstruction(model):
     for k in range(1, model.num_modes + 1):
         eigenvalue = -((k * np.pi / model.domain.length) ** 2)
 
-        expected += (
-            model.theta * eigenvalue * coeffs[k - 1] * model.eigenbasis.evaluate(k, xs)
-        )
+        expected += model.theta * eigenvalue * coeffs[k - 1] * model.eigenbasis.evaluate(k, xs)
 
     tolerance = ATOL * max(1.0, np.max(np.abs(expected)))
 
@@ -1225,9 +1219,7 @@ def test_returned_array_modification_does_not_affect_model(model, property_name)
         "diffusion_covariance",
     ],
 )
-def test_invalid_covariance_eigenvalue(
-    reference_operator, value, exception, property_name
-):
+def test_invalid_covariance_eigenvalue(reference_operator, value, exception, property_name):
     covariance = SpectralCovariance(
         reference_operator.eigenbasis,
         lambda k: 1.0 if k < 3 else value,

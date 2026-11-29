@@ -25,17 +25,13 @@ boundary_conditions = spde.Dirichlet()
 laplacian = spde.Laplacian(domain=domain, boundary_conditions=boundary_conditions)
 
 # Specify spatially white noise through covariance eigenvalues q_k = 1 for every spectral mode k
-covariance = spde.SpectralCovariance(
-    basis=laplacian.eigenbasis, eigenvalues=lambda k: 1.0
-)
+covariance = spde.SpectralCovariance(basis=laplacian.eigenbasis, eigenvalues=lambda k: 1.0)
 
 # Construct the spectral representation of the stochastic forcing
 noise = spde.SpectralWienerNoise(covariance=covariance)
 
 # Construct the finite-dimensional spectral approximation of du = theta * Laplacian(u) dt + sigma * dW
-model = spde.LinearSpectralModel(
-    operator=laplacian, noise=noise, num_modes=NUM_MODES, theta=THETA, sigma=SIGMA
-)
+model = spde.LinearSpectralModel(operator=laplacian, noise=noise, num_modes=NUM_MODES, theta=THETA, sigma=SIGMA)
 
 # Use exact temporal transitions for the linear modal SDEs
 # These introduce no time-discretization error at the sampled times for the truncated system
@@ -49,9 +45,7 @@ initial_condition = np.zeros(NUM_MODES)
 rng = np.random.default_rng(SEED)
 
 # Simulate a single realization of the stochastic heat equation
-result = simulator.simulate(
-    initial_condition=initial_condition, rng=rng, t_span=(0.0, FINAL_TIME), dt=DT
-)
+result = simulator.simulate(initial_condition=initial_condition, rng=rng, t_span=(0.0, FINAL_TIME), dt=DT)
 
 # Define spatial points at which the solution is reconstructed
 # This grid is independent of the spectral truncation level

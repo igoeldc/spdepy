@@ -1145,11 +1145,7 @@ def test_surface_sampling_arguments(ax3d, monkeypatch, sampling, expected):
 
     assert len(calls) == 1
 
-    actual = {
-        key: value
-        for key, value in calls[0].items()
-        if key in {"rcount", "ccount", "rstride", "cstride"}
-    }
+    actual = {key: value for key, value in calls[0].items() if key in {"rcount", "ccount", "rstride", "cstride"}}
 
     assert actual == expected
 

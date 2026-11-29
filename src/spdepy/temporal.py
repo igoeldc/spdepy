@@ -54,9 +54,7 @@ class ExactLinear:
         """Return the transition covariance matrix of the linear spectral model over a time step dt."""
         return np.diag(self.transition_variances(dt))
 
-    def step(
-        self, coeffs: ArrayLike, dt: float, rng: np.random.Generator
-    ) -> np.ndarray:
+    def step(self, coeffs: ArrayLike, dt: float, rng: np.random.Generator) -> np.ndarray:
         """Return the next step of the linear spectral model given the current coefficients, time step dt, and random number generator rng."""
         coeffs = valid_real_array("coeffs", coeffs, shape=(self._model.num_modes,))
         rng = valid_rng(rng)
@@ -65,7 +63,4 @@ class ExactLinear:
         transition_variances = self.transition_variances(dt)
         gaussian_samples = rng.standard_normal(size=coeffs.shape)
 
-        return (
-            transition_eigenvalues * coeffs
-            + np.sqrt(transition_variances) * gaussian_samples
-        )
+        return transition_eigenvalues * coeffs + np.sqrt(transition_variances) * gaussian_samples

@@ -330,11 +330,7 @@ def test_project_basis_function(basis, k):
 
 def test_project_linear_combination(basis):
     def f(x):
-        return (
-            2 * basis.evaluate(1, x)
-            - 3 * basis.evaluate(2, x)
-            + 0.5 * basis.evaluate(4, x)
-        )
+        return 2 * basis.evaluate(1, x) - 3 * basis.evaluate(2, x) + 0.5 * basis.evaluate(4, x)
 
     expected = np.array([2, -3, 0, 0.5, 0])
 

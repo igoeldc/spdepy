@@ -81,9 +81,7 @@ class LinearSpectralModel:
     @property
     def diffusion_eigenvalues(self) -> np.ndarray:
         """Return the eigenvalues of the diffusion operator in the sine basis."""
-        return self._sigma * np.sqrt(
-            self._noise.covariance.eigenvalues(self._num_modes)
-        )
+        return self._sigma * np.sqrt(self._noise.covariance.eigenvalues(self._num_modes))
 
     @property
     def diffusion_matrix(self) -> np.ndarray:

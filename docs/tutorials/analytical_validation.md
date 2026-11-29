@@ -51,9 +51,9 @@ numerical_solution = deterministic_result.reconstruct(
     spatial_points,
 )
 
-analytical_solution = np.exp(-THETA * times[:, None]) * np.sin(
-    spatial_points[None, :]
-) + 0.5 * np.exp(-9 * THETA * times[:, None]) * np.sin(3 * spatial_points[None, :])
+analytical_solution = np.exp(-THETA * times[:, None]) * np.sin(spatial_points[None, :]) + 0.5 * np.exp(
+    -9 * THETA * times[:, None]
+) * np.sin(3 * spatial_points[None, :])
 ```
 
 The two solutions can be compared numerically.

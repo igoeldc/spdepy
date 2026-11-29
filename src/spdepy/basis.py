@@ -17,9 +17,7 @@ class SineBasis:
 
     def __init__(self, domain: Interval):
         if not isinstance(domain, Interval):
-            raise TypeError(
-                f"Invalid type: domain ({type(domain)}) must be an instance of Interval"
-            )
+            raise TypeError(f"Invalid type: domain ({type(domain)}) must be an instance of Interval")
 
         self._domain = domain
 
@@ -83,9 +81,7 @@ class SineBasis:
             return f(x) * self.evaluate(k, x)
 
         for k in range(1, num_modes + 1):
-            integral, _error = quad(
-                integrand, self._domain.a, self._domain.b, args=(k,)
-            )
+            integral, _error = quad(integrand, self._domain.a, self._domain.b, args=(k,))
             coeffs[k - 1] = integral
 
         return valid_real_array("coeffs", coeffs)

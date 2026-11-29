@@ -12,12 +12,8 @@ class Interval:
         self._a = valid_real("a", a)
         self._b = valid_real("b", b)
 
-        if (length := self.length) <= 0 or not math.isfinite(
-            length
-        ):  # check if length is positive and finite
-            raise ValueError(
-                f"Invalid interval: length ({length}) must be positive and finite"
-            )
+        if (length := self.length) <= 0 or not math.isfinite(length):  # check if length is positive and finite
+            raise ValueError(f"Invalid interval: length ({length}) must be positive and finite")
 
     @property
     def a(self) -> float:

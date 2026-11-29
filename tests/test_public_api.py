@@ -26,9 +26,7 @@ PUBLIC_API = {
 
 PUBLIC_NAMES = [name for names in PUBLIC_API.values() for name in names]
 
-PUBLIC_IMPORTS = [
-    (module, name) for module, names in PUBLIC_API.items() for name in names
-]
+PUBLIC_IMPORTS = [(module, name) for module, names in PUBLIC_API.items() for name in names]
 
 
 def test_all_exports():

@@ -12,9 +12,7 @@ class Laplacian:
 
     def __init__(self, domain: Interval, boundary_conditions: Dirichlet):
         if not isinstance(domain, Interval):
-            raise TypeError(
-                f"Invalid type: domain ({type(domain)}) must be an instance of Interval"
-            )
+            raise TypeError(f"Invalid type: domain ({type(domain)}) must be an instance of Interval")
 
         if not isinstance(boundary_conditions, Dirichlet):
             raise TypeError(

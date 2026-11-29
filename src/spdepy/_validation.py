@@ -15,9 +15,7 @@ def valid_not_bool(name: str, value: object) -> None:
 
 def valid_number(name: str, value: object, num_type: type) -> None:
     if not isinstance(value, num_type):
-        raise TypeError(
-            f"Invalid type: {name} ({type(value)}) must be a {num_type.__name__} number"
-        )
+        raise TypeError(f"Invalid type: {name} ({type(value)}) must be a {num_type.__name__} number")
 
 
 def valid_int(name: str, value: int) -> int:
@@ -72,9 +70,7 @@ def valid_real_array(
 ) -> np.ndarray:
     if isinstance(value, np.ndarray):
         if value.dtype.kind not in ("i", "u", "f"):
-            raise TypeError(
-                f"Invalid dtype: {name} ({value.dtype}) must contain real numbers, excluding booleans"
-            )
+            raise TypeError(f"Invalid dtype: {name} ({value.dtype}) must contain real numbers, excluding booleans")
     else:
         value = np.asarray(value, dtype=object)
 
@@ -101,9 +97,7 @@ def valid_real_array(
 
 def valid_type(name: str, value: object, expected_type: type[T]) -> T:
     if not isinstance(value, expected_type):
-        raise TypeError(
-            f"Invalid type: {name} ({type(value)}) must be an instance of {expected_type.__name__}"
-        )
+        raise TypeError(f"Invalid type: {name} ({type(value)}) must be an instance of {expected_type.__name__}")
 
     return value
 
@@ -116,21 +110,15 @@ def valid_rng(rng: object) -> np.random.Generator:
 def valid_dims(name: str, value: np.ndarray, expected_dims: int) -> np.ndarray:
     value = valid_type(name, value, np.ndarray)
     if value.ndim != expected_dims:
-        raise ValueError(
-            f"Invalid value: {name} ({value.ndim}) must have {expected_dims} dimensions"
-        )
+        raise ValueError(f"Invalid value: {name} ({value.ndim}) must have {expected_dims} dimensions")
 
     return value
 
 
-def valid_shape(
-    name: str, value: np.ndarray, expected_shape: tuple[int, ...]
-) -> np.ndarray:
+def valid_shape(name: str, value: np.ndarray, expected_shape: tuple[int, ...]) -> np.ndarray:
     value = valid_type(name, value, np.ndarray)
     if value.shape != expected_shape:
-        raise ValueError(
-            f"Invalid value: {name} ({value.shape}) must have shape {expected_shape}"
-        )
+        raise ValueError(f"Invalid value: {name} ({value.shape}) must have shape {expected_shape}")
 
     return value
 
@@ -150,7 +138,5 @@ def valid_times(times: ArrayLike) -> tuple[np.ndarray, np.ndarray]:
     if not np.all(dts > 0):
         raise ValueError("Invalid value: times must be strictly increasing")
     if not np.all(np.isfinite(dts)):
-        raise ValueError(
-            "Invalid value: times must have finite consecutive differences"
-        )
+        raise ValueError("Invalid value: times must have finite consecutive differences")
     return times, dts

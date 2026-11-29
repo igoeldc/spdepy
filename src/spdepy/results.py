@@ -19,9 +19,7 @@ class SimulationResult:
     def __init__(self, model: LinearSpectralModel, times: ArrayLike, coeffs: ArrayLike):
         self._model = valid_type("model", model, LinearSpectralModel)
         self._times = valid_times(times)[0].copy()
-        self._coeffs = valid_real_array(
-            "coeffs", coeffs, shape=(len(self._times), self._model.num_modes)
-        ).copy()
+        self._coeffs = valid_real_array("coeffs", coeffs, shape=(len(self._times), self._model.num_modes)).copy()
 
         self._times.setflags(write=False)
         self._coeffs.setflags(write=False)

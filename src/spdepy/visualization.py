@@ -40,9 +40,7 @@ def plot_snapshot(
     return ax
 
 
-def plot_trajectory(
-    result: SimulationResult, x: float, ax: Axes | None = None, **kwargs
-) -> Axes:
+def plot_trajectory(result: SimulationResult, x: float, ax: Axes | None = None, **kwargs) -> Axes:
     """Plot the trajectory of the solution at a specific spatial point."""
     result = valid_type("result", result, SimulationResult)
     x = valid_real("x", x)
@@ -73,13 +71,9 @@ def plot_heatmap(
     result = valid_type("result", result, SimulationResult)
     xs = _valid_inc_array("xs", xs)
     if result.num_times < 2:
-        raise ValueError(
-            "Invalid value: result must have at least 2 time points to create a heatmap"
-        )
+        raise ValueError("Invalid value: result must have at least 2 time points to create a heatmap")
     if xs.size < 2:
-        raise ValueError(
-            "Invalid value: xs must have at least 2 spatial points to create a heatmap"
-        )
+        raise ValueError("Invalid value: xs must have at least 2 spatial points to create a heatmap")
     if ax is not None:
         valid_type("ax", ax, Axes)
     solutions = result.reconstruct(xs)
@@ -89,9 +83,7 @@ def plot_heatmap(
     if colorbar:
         fig = ax.get_figure()
         if not isinstance(fig, (Figure, SubFigure)):
-            raise ValueError(
-                "Invalid value: ax must be part of a figure to add a colorbar"
-            )
+            raise ValueError("Invalid value: ax must be part of a figure to add a colorbar")
         fig.colorbar(c, ax=ax, label=r"$u(t,x)$")
     ax.set_xlabel(r"$x$")
     ax.set_ylabel(r"$t$")
@@ -114,13 +106,9 @@ def plot_surface(
     result = valid_type("result", result, SimulationResult)
     xs = _valid_inc_array("xs", xs)
     if result.num_times < 2:
-        raise ValueError(
-            "Invalid value: result must have at least 2 time points to create a surface plot"
-        )
+        raise ValueError("Invalid value: result must have at least 2 time points to create a surface plot")
     if xs.size < 2:
-        raise ValueError(
-            "Invalid value: xs must have at least 2 spatial points to create a surface plot"
-        )
+        raise ValueError("Invalid value: xs must have at least 2 spatial points to create a surface plot")
     if ax is not None:
         valid_type("ax", ax, Axes3D)
     solutions = result.reconstruct(xs)
@@ -135,9 +123,7 @@ def plot_surface(
     if colorbar:
         fig = ax.get_figure()
         if not isinstance(fig, (Figure, SubFigure)):
-            raise ValueError(
-                "Invalid value: ax must be part of a figure to add a colorbar"
-            )
+            raise ValueError("Invalid value: ax must be part of a figure to add a colorbar")
         fig.colorbar(c, ax=ax, label=r"$u(t,x)$")
     ax.set_xlabel(r"$x$")
     ax.set_ylabel(r"$t$")

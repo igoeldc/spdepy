@@ -500,10 +500,7 @@ def test_callable_initial_linear_combination(simulator, x0, rng):
     basis = simulator.model.eigenbasis
 
     def initial_condition(x):
-        return sum(
-            coefficient * basis.evaluate(k, x)
-            for k, coefficient in enumerate(x0, start=1)
-        )
+        return sum(coefficient * basis.evaluate(k, x) for k, coefficient in enumerate(x0, start=1))
 
     result = simulator.simulate(initial_condition, rng, times=[0.0])
     trajectory = result.coeffs
@@ -572,9 +569,7 @@ def test_callable_exception_propagates(simulator, rng):
         np.full(5, np.inf),
     ],
 )
-def test_callable_projection_is_validated(
-    simulator, rng, monkeypatch, invalid_projection
-):
+def test_callable_projection_is_validated(simulator, rng, monkeypatch, invalid_projection):
     monkeypatch.setattr(
         SineBasis,
         "project",

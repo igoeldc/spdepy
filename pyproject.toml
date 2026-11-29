@@ -29,7 +29,7 @@ testpaths = ["tests"]
 pythonpath = ["src"]
 
 [tool.ruff]
-line-length = 88
+line-length = 120
 
 [tool.ruff.lint]
 extend-select = ["D201", "D202", "D204", "D211"]

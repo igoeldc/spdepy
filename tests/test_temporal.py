@@ -449,9 +449,7 @@ def test_transition_variances_zero_covariance():
 
 @pytest.mark.parametrize("rank", [1, 2, 3, 5])
 def test_transition_variances_finite_rank(rank):
-    integrator = ExactLinear(
-        make_model(eigenvalues=lambda k: 1 / k**2 if k <= rank else 0.0)
-    )
+    integrator = ExactLinear(make_model(eigenvalues=lambda k: 1 / k**2 if k <= rank else 0.0))
 
     result = integrator.transition_variances(DT)
 
@@ -483,9 +481,7 @@ def test_transition_variances_nonmonotonic_covariance():
 
     ks = np.arange(1, NUM_MODES + 1)
 
-    expected = (
-        SIGMA**2 * q * (1 - np.exp(-2 * THETA * ks**2 * DT)) / (2 * THETA * ks**2)
-    )
+    expected = SIGMA**2 * q * (1 - np.exp(-2 * THETA * ks**2 * DT)) / (2 * THETA * ks**2)
 
     np.testing.assert_allclose(
         integrator.transition_variances(DT),
@@ -558,9 +554,7 @@ def test_transition_covariance_matrix_known(
 ):
     ks = np.arange(1, NUM_MODES + 1)
 
-    expected = np.diag(
-        SIGMA**2 * (1 - np.exp(-2 * THETA * ks**2 * DT)) / (2 * THETA * ks**4)
-    )
+    expected = np.diag(SIGMA**2 * (1 - np.exp(-2 * THETA * ks**2 * DT)) / (2 * THETA * ks**4))
 
     np.testing.assert_allclose(
         reference_integrator.transition_covariance_matrix(DT),
@@ -605,9 +599,7 @@ def test_transition_covariance_matrix_variance_consistency(
 def test_transition_covariance_matrix_trace(integrator):
     expected = np.sum(integrator.transition_variances(DT))
 
-    assert np.trace(integrator.transition_covariance_matrix(DT)) == pytest.approx(
-        expected, abs=ATOL, rel=RTOL
-    )
+    assert np.trace(integrator.transition_covariance_matrix(DT)) == pytest.approx(expected, abs=ATOL, rel=RTOL)
 
 
 @pytest.mark.parametrize(
@@ -662,9 +654,9 @@ def test_transition_matrix_semigroup(integrator, s, t):
     ],
 )
 def test_transition_variances_composition(integrator, s, t):
-    expected = integrator.transition_eigenvalues(
-        t
-    ) ** 2 * integrator.transition_variances(s) + integrator.transition_variances(t)
+    expected = integrator.transition_eigenvalues(t) ** 2 * integrator.transition_variances(
+        s
+    ) + integrator.transition_variances(t)
 
     np.testing.assert_allclose(
         integrator.transition_variances(s + t),
@@ -730,9 +722,7 @@ def test_transition_repeated_composition(reference_integrator, num_steps):
 def test_stationary_covariance_invariance(integrator):
     model = integrator.model
 
-    stationary = np.diag(
-        -(model.diffusion_eigenvalues**2) / (2 * model.drift_eigenvalues)
-    )
+    stationary = np.diag(-(model.diffusion_eigenvalues**2) / (2 * model.drift_eigenvalues))
 
     f = integrator.transition_matrix(DT)
     q = integrator.transition_covariance_matrix(DT)
@@ -926,9 +916,7 @@ def test_step_zero_covariance():
 def test_step_finite_rank_covariance():
     rank = 2
 
-    integrator = ExactLinear(
-        make_model(eigenvalues=lambda k: 1.0 if k <= rank else 0.0)
-    )
+    integrator = ExactLinear(make_model(eigenvalues=lambda k: 1.0 if k <= rank else 0.0))
 
     coeffs = np.arange(1, NUM_MODES + 1)
     expected = integrator.transition_eigenvalues(DT) * coeffs
@@ -945,9 +933,7 @@ def test_step_zero_initial_state(reference_integrator):
     rng1 = np.random.default_rng(SEED)
     rng2 = np.random.default_rng(SEED)
 
-    expected = np.sqrt(
-        reference_integrator.transition_variances(DT)
-    ) * rng2.standard_normal(NUM_MODES)
+    expected = np.sqrt(reference_integrator.transition_variances(DT)) * rng2.standard_normal(NUM_MODES)
 
     np.testing.assert_array_equal(
         reference_integrator.step(np.zeros(NUM_MODES), DT, rng1),
@@ -1270,9 +1256,7 @@ def test_all_zero_drift_eigenvalues(reference_integrator, monkeypatch, dt):
 
 
 @pytest.mark.parametrize("dt", VALID_DT)
-def test_mixed_zero_and_negative_drift_eigenvalues(
-    reference_integrator, monkeypatch, dt
-):
+def test_mixed_zero_and_negative_drift_eigenvalues(reference_integrator, monkeypatch, dt):
     a = np.array([0.0, -1.0, 0.0, -4.0, -9.0])
 
     monkeypatch.setattr(
@@ -1371,8 +1355,7 @@ def test_zero_drift_covariance_composition(reference_integrator, monkeypatch):
 
     np.testing.assert_allclose(
         reference_integrator.transition_covariance_matrix(s + t),
-        reference_integrator.transition_covariance_matrix(s)
-        + reference_integrator.transition_covariance_matrix(t),
+        reference_integrator.transition_covariance_matrix(s) + reference_integrator.transition_covariance_matrix(t),
         atol=ATOL,
         rtol=RTOL,
     )
@@ -1416,9 +1399,7 @@ def test_step_conditional_variance(conditional_samples):
 
     standard_error = expected_variances * np.sqrt(2 / (NUM_SAMPLES - 1))
 
-    assert np.all(
-        np.abs(empirical_variances - expected_variances) <= NUM_STD * standard_error
-    )
+    assert np.all(np.abs(empirical_variances - expected_variances) <= NUM_STD * standard_error)
 
 
 def test_step_conditional_covariance(conditional_samples):
@@ -1433,9 +1414,7 @@ def test_step_conditional_covariance(conditional_samples):
     diagonal = np.diag_indices(NUM_MODES)
     standard_error[diagonal] *= np.sqrt(2)
 
-    assert np.all(
-        np.abs(empirical_covariance - expected_covariance) <= NUM_STD * standard_error
-    )
+    assert np.all(np.abs(empirical_covariance - expected_covariance) <= NUM_STD * standard_error)
 
 
 def test_step_cross_mode_correlations(conditional_samples):
@@ -1537,9 +1516,7 @@ def test_step_stationary_distribution(reference_integrator):
 
     assert np.all(np.abs(empirical_mean) <= NUM_STD * mean_error)
 
-    assert np.all(
-        np.abs(empirical_variance - stationary_variances) <= NUM_STD * variance_error
-    )
+    assert np.all(np.abs(empirical_variance - stationary_variances) <= NUM_STD * variance_error)
 
 
 def test_step_multistep_conditional_distribution(
@@ -1564,9 +1541,7 @@ def test_step_multistep_conditional_distribution(
 
     expected_mean = np.exp(-THETA * ks**2 * total_time) * initial
 
-    expected_variances = (
-        SIGMA**2 * (1 - np.exp(-2 * THETA * ks**2 * total_time)) / (2 * THETA * ks**4)
-    )
+    expected_variances = SIGMA**2 * (1 - np.exp(-2 * THETA * ks**2 * total_time)) / (2 * THETA * ks**4)
 
     empirical_mean = np.mean(samples, axis=0)
     empirical_variances = np.var(samples, axis=0, ddof=1)
@@ -1577,6 +1552,4 @@ def test_step_multistep_conditional_distribution(
 
     assert np.all(np.abs(empirical_mean - expected_mean) <= NUM_STD * mean_error)
 
-    assert np.all(
-        np.abs(empirical_variances - expected_variances) <= NUM_STD * variance_error
-    )
+    assert np.all(np.abs(empirical_variances - expected_variances) <= NUM_STD * variance_error)

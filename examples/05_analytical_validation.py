@@ -74,9 +74,9 @@ numerical_solution = deterministic_result.reconstruct(
 )
 
 # Evaluate the exact deterministic solution on the same grid
-analytical_solution = np.exp(-THETA * times[:, None]) * np.sin(
-    spatial_points[None, :]
-) + 0.5 * np.exp(-9 * THETA * times[:, None]) * np.sin(3 * spatial_points[None, :])
+analytical_solution = np.exp(-THETA * times[:, None]) * np.sin(spatial_points[None, :]) + 0.5 * np.exp(
+    -9 * THETA * times[:, None]
+) * np.sin(3 * spatial_points[None, :])
 
 # Verify agreement with the analytical solution
 np.testing.assert_allclose(
@@ -140,15 +140,9 @@ empirical_variance = np.var(
 mode_indices = np.arange(1, NUM_MODES + 1, dtype=float)
 decay_rates = THETA * mode_indices**2
 
-analytical_mean = initial_condition[None, :] * np.exp(
-    -times[:, None] * decay_rates[None, :]
-)
+analytical_mean = initial_condition[None, :] * np.exp(-times[:, None] * decay_rates[None, :])
 
-analytical_variance = (
-    SIGMA**2
-    * -np.expm1(-2 * times[:, None] * decay_rates[None, :])
-    / (2 * decay_rates[None, :])
-)
+analytical_variance = SIGMA**2 * -np.expm1(-2 * times[:, None] * decay_rates[None, :]) / (2 * decay_rates[None, :])
 
 # Estimate the standard errors of the empirical moment estimators
 mean_standard_error = np.sqrt(analytical_variance / NUM_PATHS)

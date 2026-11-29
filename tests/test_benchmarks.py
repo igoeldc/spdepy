@@ -64,9 +64,7 @@ def analytical_coefficients(initial_coeffs, times, a, b, theta):
     ks = np.arange(1, initial_coeffs.size + 1)
     eigenvalues = -((ks * np.pi / (b - a)) ** 2)
 
-    return initial_coeffs[None, :] * np.exp(
-        theta * elapsed[:, None] * eigenvalues[None, :]
-    )
+    return initial_coeffs[None, :] * np.exp(theta * elapsed[:, None] * eigenvalues[None, :])
 
 
 def analytical_solution(initial_coeffs, times, xs, a, b, theta):
@@ -81,11 +79,7 @@ def analytical_solution(initial_coeffs, times, xs, a, b, theta):
         eigenvalue = analytical_eigenvalue(k, a, b)
         eigenfunction = analytical_eigenfunction(k, xs, a, b)
 
-        solution += (
-            coefficient
-            * np.exp(theta * eigenvalue * elapsed[:, None])
-            * eigenfunction[None, :]
-        )
+        solution += coefficient * np.exp(theta * eigenvalue * elapsed[:, None]) * eigenfunction[None, :]
 
     return solution
 
@@ -112,9 +106,7 @@ def test_deterministic_single_eigenmode(a, b, mode, theta, amplitude):
     eigenvalue = analytical_eigenvalue(mode, a, b)
     eigenfunction = analytical_eigenfunction(mode, xs, a, b)
 
-    expected = (
-        amplitude * np.exp(theta * eigenvalue * times[:, None]) * eigenfunction[None, :]
-    )
+    expected = amplitude * np.exp(theta * eigenvalue * times[:, None]) * eigenfunction[None, :]
 
     assert_allclose(
         result.reconstruct(xs),
@@ -476,10 +468,7 @@ def test_spectral_truncation_retains_lower_modes(a, b, num_modes):
 
     def initial_condition(x):
         return float(
-            sum(
-                coefficient * analytical_eigenfunction(k, x, a, b)
-                for k, coefficient in enumerate(all_coeffs, start=1)
-            )
+            sum(coefficient * analytical_eigenfunction(k, x, a, b) for k, coefficient in enumerate(all_coeffs, start=1))
         )
 
     result = simulator.simulate(
@@ -858,17 +847,13 @@ def analytical_modal_moments(initial_coeffs, times, a, b, theta, sigma, eigenval
 
     stationary_variances = sigma**2 * q / (2 * rates)
 
-    variances = stationary_variances[None, :] * (
-        -np.expm1(-2 * elapsed[:, None] * rates[None, :])
-    )
+    variances = stationary_variances[None, :] * (-np.expm1(-2 * elapsed[:, None] * rates[None, :]))
 
     return means, variances
 
 
 def analytical_basis_matrix(xs, a, b, num_modes):
-    return np.column_stack(
-        [analytical_eigenfunction(k, xs, a, b) for k in range(1, num_modes + 1)]
-    )
+    return np.column_stack([analytical_eigenfunction(k, xs, a, b) for k in range(1, num_modes + 1)])
 
 
 def sample_paths(
@@ -921,10 +906,7 @@ def assert_statistical_agreement(actual, expected, standard_error):
     threshold = NUM_STANDARD_ERRORS * standard_error + ATOL + RTOL * np.abs(expected)
 
     assert np.all(difference <= threshold), (
-        f"Actual: {actual}\n"
-        f"Expected: {expected}\n"
-        f"Difference: {difference}\n"
-        f"Threshold: {threshold}"
+        f"Actual: {actual}\nExpected: {expected}\nDifference: {difference}\nThreshold: {threshold}"
     )
 
 
@@ -967,9 +949,7 @@ def assert_gaussian_covariance(samples, expected_covariance):
 
     variances = np.diag(expected_covariance)
 
-    standard_error = np.sqrt(
-        (np.outer(variances, variances) + expected_covariance**2) / (num_paths - 1)
-    )
+    standard_error = np.sqrt((np.outer(variances, variances) + expected_covariance**2) / (num_paths - 1))
 
     assert_statistical_agreement(
         actual_covariance,
@@ -1120,9 +1100,7 @@ def test_stochastic_temporal_covariance(transient_ensemble, mode_index):
         for j in range(times.size):
             earlier = min(i, j)
 
-            expected[i, j] = variances[earlier] * np.exp(
-                -rate * abs(times[i] - times[j])
-            )
+            expected[i, j] = variances[earlier] * np.exp(-rate * abs(times[i] - times[j]))
 
     samples = data["modal_paths"][:, :, mode_index]
 
@@ -1705,9 +1683,7 @@ def test_stochastic_temporal_refinement(refinement, eigenvalues):
         mean_standard_error,
     )
 
-    variance_difference = np.var(coarse_paths, axis=0, ddof=1) - np.var(
-        fine_paths, axis=0, ddof=1
-    )
+    variance_difference = np.var(coarse_paths, axis=0, ddof=1) - np.var(fine_paths, axis=0, ddof=1)
 
     variance_standard_error = 2 * variances / np.sqrt(NUM_PATHS - 1)
 

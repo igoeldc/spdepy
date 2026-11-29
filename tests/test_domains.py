@@ -43,9 +43,7 @@ def test_interval_bounds(a, b):
     assert interval.bounds == (float(a), float(b))
 
 
-@pytest.mark.parametrize(
-    "attribute", ["a", "b", "length", "midpoint", "dimension", "bounds"]
-)
+@pytest.mark.parametrize("attribute", ["a", "b", "length", "midpoint", "dimension", "bounds"])
 def test_read_only_properties(attribute):
     interval = domains.Interval(0, 1)
     with pytest.raises(AttributeError):

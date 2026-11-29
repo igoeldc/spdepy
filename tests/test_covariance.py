@@ -644,9 +644,7 @@ def test_apply_and_reconstruct(covariance):
 
     t = np.pi * (xs - a) / length
 
-    expected = np.sqrt(2 / length) * (
-        2 * np.sin(t) - 3 / 4 * np.sin(2 * t) + 5 / 9 * np.sin(3 * t)
-    )
+    expected = np.sqrt(2 / length) * (2 * np.sin(t) - 3 / 4 * np.sin(2 * t) + 5 / 9 * np.sin(3 * t))
 
     np.testing.assert_allclose(
         result,
@@ -700,9 +698,7 @@ def test_trace_output_type(covariance):
 
 @pytest.mark.parametrize("num_modes", [1, 5, 10, 100])
 def test_trace_matrix_consistency(covariance, num_modes):
-    assert covariance.trace(num_modes) == pytest.approx(
-        np.trace(covariance.matrix(num_modes))
-    )
+    assert covariance.trace(num_modes) == pytest.approx(np.trace(covariance.matrix(num_modes)))
 
 
 def test_trace_nondecreasing(covariance):

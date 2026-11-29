@@ -303,9 +303,7 @@ def test_batch_single_increment_consistency(noise, num_modes, num_steps):
 
     batched = noise.increments(0.1, num_modes, num_steps, rng1)
 
-    individual = np.stack(
-        [noise.increment(0.1, num_modes, rng2) for _ in range(num_steps)]
-    )
+    individual = np.stack([noise.increment(0.1, num_modes, rng2) for _ in range(num_steps)])
 
     np.testing.assert_array_equal(batched, individual)
 
@@ -387,11 +385,7 @@ def test_finite_rank_increment(basis, rank):
     rng = np.random.default_rng(SEED)
     reference_rng = np.random.default_rng(SEED)
 
-    expected = (
-        np.sqrt(0.1)
-        * np.sqrt(covariance.eigenvalues(10))
-        * reference_rng.standard_normal(10)
-    )
+    expected = np.sqrt(0.1) * np.sqrt(covariance.eigenvalues(10)) * reference_rng.standard_normal(10)
 
     result = noise.increment(0.1, 10, rng)
 
@@ -581,9 +575,7 @@ def test_empirical_covariance_matrix(statistical_noise):
     expected = np.diag(variances)
     empirical = np.cov(samples, rowvar=False, ddof=1)
 
-    standard_errors = np.sqrt(
-        (np.outer(variances, variances) + expected**2) / (NUM_SAMPLES - 1)
-    )
+    standard_errors = np.sqrt((np.outer(variances, variances) + expected**2) / (NUM_SAMPLES - 1))
 
     assert np.all(np.abs(empirical - expected) <= NUM_STD * standard_errors)
 
@@ -786,9 +778,7 @@ def test_increments_invalid_rng(statistical_noise, rng):
         (0.1, True, TypeError),
     ],
 )
-def test_increment_invalid_input_preserves_rng(
-    statistical_noise, dt, num_modes, exception
-):
+def test_increment_invalid_input_preserves_rng(statistical_noise, dt, num_modes, exception):
     rng = np.random.default_rng(SEED)
     reference_rng = np.random.default_rng(SEED)
 

@@ -21,9 +21,7 @@ class SpectralWienerNoise:
         """Return the basis functions for the spectral Wiener noise."""
         return self._covariance.basis
 
-    def increment(
-        self, dt: float, num_modes: int, rng: np.random.Generator
-    ) -> np.ndarray:
+    def increment(self, dt: float, num_modes: int, rng: np.random.Generator) -> np.ndarray:
         """Return a single increment of the spectral Wiener noise process over a time step dt for the first num_modes modes. Mode indexing starts from 1."""
         dt = valid_pos_real("dt", dt)
         num_modes = valid_pos_int("num_modes", num_modes)
@@ -35,9 +33,7 @@ class SpectralWienerNoise:
 
         return increment
 
-    def increments(
-        self, dt: float, num_modes: int, num_steps: int, rng: np.random.Generator
-    ) -> np.ndarray:
+    def increments(self, dt: float, num_modes: int, num_steps: int, rng: np.random.Generator) -> np.ndarray:
         """Return multiple increments of the spectral Wiener noise process over a time step dt for the first num_modes modes. Mode indexing starts from 1. The output shape is (num_steps, num_modes). Increments are independent and correspond to the same time step dt."""
         dt = valid_pos_real("dt", dt)
         num_modes = valid_pos_int("num_modes", num_modes)

@@ -447,11 +447,7 @@ def test_apply_and_reconstruct(laplacian):
 
     t = np.pi * (xs - a) / length
 
-    expected = (
-        np.sqrt(2 / length)
-        * (np.pi / length) ** 2
-        * (-2 * np.sin(t) + 12 * np.sin(2 * t) - 45 * np.sin(3 * t))
-    )
+    expected = np.sqrt(2 / length) * (np.pi / length) ** 2 * (-2 * np.sin(t) + 12 * np.sin(2 * t) - 45 * np.sin(3 * t))
 
     np.testing.assert_allclose(
         result,

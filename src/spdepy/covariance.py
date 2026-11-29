@@ -21,13 +21,9 @@ class SpectralCovariance:
         The eigenvalue function must be deterministic, accept a positive integer mode index, and return a finite, non-negative real number. Eigenvalues are validated upon evaluation rather than during initialization.
         """
         if not isinstance(basis, SineBasis):
-            raise TypeError(
-                f"Invalid type: basis ({type(basis)}) must be an instance of SineBasis"
-            )
+            raise TypeError(f"Invalid type: basis ({type(basis)}) must be an instance of SineBasis")
         if not callable(eigenvalues):
-            raise TypeError(
-                f"Invalid type: eigenvalues ({type(eigenvalues)}) must be a callable function"
-            )
+            raise TypeError(f"Invalid type: eigenvalues ({type(eigenvalues)}) must be a callable function")
         self._basis = basis
         self._eigenvalues = eigenvalues
 

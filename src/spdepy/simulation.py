@@ -70,9 +70,7 @@ class Simulator:
 
         return SimulationResult(self.model, times, trajectory)
 
-    def _times_from_dt(
-        self, t_span: Interval | tuple[float, float], dt: float
-    ) -> np.ndarray:
+    def _times_from_dt(self, t_span: Interval | tuple[float, float], dt: float) -> np.ndarray:
         """Generate an array of times from a time span and time step."""
         t_span = self._valid_t_span(t_span)
         dt = valid_pos_real("dt", dt)
@@ -83,14 +81,10 @@ class Simulator:
         if last_full_step >= t_span.b:
             return np.linspace(t_span.a, t_span.b, num_steps + 1, dtype=np.float64)
         else:
-            times = np.linspace(
-                t_span.a, last_full_step, num_steps + 1, dtype=np.float64
-            )
+            times = np.linspace(t_span.a, last_full_step, num_steps + 1, dtype=np.float64)
             return np.append(times, t_span.b)
 
-    def _times_from_num_steps(
-        self, t_span: Interval | tuple[float, float], num_steps: int
-    ) -> np.ndarray:
+    def _times_from_num_steps(self, t_span: Interval | tuple[float, float], num_steps: int) -> np.ndarray:
         """Generate an array of times from a time span and number of steps."""
         t_span = self._valid_t_span(t_span)
         num_steps = valid_pos_int("num_steps", num_steps)
@@ -107,16 +101,12 @@ class Simulator:
         """Resolve the times array based on the provided parameters."""
         if times is not None:
             if t_span is not None or dt is not None or num_steps is not None:
-                raise ValueError(
-                    "Invalid combination: Provide either times or t_span/dt/num_steps, not both."
-                )
+                raise ValueError("Invalid combination: Provide either times or t_span/dt/num_steps, not both.")
 
             return valid_times(times)
 
         if dt is not None and num_steps is not None:
-            raise ValueError(
-                "Invalid combination: Provide either dt or num_steps, not both."
-            )
+            raise ValueError("Invalid combination: Provide either dt or num_steps, not both.")
 
         if t_span is None:
             raise ValueError("Invalid combination: Provide either times or t_span.")
@@ -126,21 +116,13 @@ class Simulator:
         elif num_steps is not None:
             times = self._times_from_num_steps(t_span, num_steps)
         else:
-            raise ValueError(
-                "Invalid combination: t_span requires either dt or num_steps."
-            )
+            raise ValueError("Invalid combination: t_span requires either dt or num_steps.")
 
         return valid_times(times)
 
-    def _resolve_initial_condition(
-        self, initial_condition: ArrayLike | Callable[[float], float]
-    ) -> np.ndarray:
+    def _resolve_initial_condition(self, initial_condition: ArrayLike | Callable[[float], float]) -> np.ndarray:
         """Resolve the initial condition to a numpy array."""
         if callable(initial_condition):
-            initial_condition = self.model.eigenbasis.project(
-                initial_condition, self.num_modes
-            )
+            initial_condition = self.model.eigenbasis.project(initial_condition, self.num_modes)
 
-        return valid_real_array(
-            "initial_condition", initial_condition, shape=(self.num_modes,)
-        )
+        return valid_real_array("initial_condition", initial_condition, shape=(self.num_modes,))
