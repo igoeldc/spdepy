@@ -54,8 +54,8 @@ RTOL = 1e-10
 
 @pytest.fixture(params=VALID_INTERVALS)
 def basis(request):
-    a, b = request.param
-    return SineBasis(Interval(a, b))
+    left, right = request.param
+    return SineBasis(Interval(left, right))
 
 
 @pytest.fixture
@@ -634,15 +634,15 @@ def test_apply_self_adjointness(covariance):
 
 
 def test_apply_and_reconstruct(covariance):
-    a, b = covariance.basis.domain.bounds
+    left, right = covariance.basis.domain.bounds
     length = covariance.basis.domain.length
-    xs = np.linspace(a, b, 100)
+    xs = np.linspace(left, right, 100)
 
     coeffs = np.array([2.0, -3.0, 5.0])
 
     result = covariance.basis.reconstruct(covariance.apply(coeffs), xs)
 
-    t = np.pi * (xs - a) / length
+    t = np.pi * (xs - left) / length
 
     expected = np.sqrt(2 / length) * (2 * np.sin(t) - 3 / 4 * np.sin(2 * t) + 5 / 9 * np.sin(3 * t))
 
@@ -655,19 +655,19 @@ def test_apply_and_reconstruct(covariance):
 
 
 def test_project_apply_reconstruct(covariance):
-    a, b = covariance.basis.domain.bounds
+    left, right = covariance.basis.domain.bounds
     length = covariance.basis.domain.length
 
     def f(x):
-        t = np.pi * (x - a) / length
+        t = np.pi * (x - left) / length
         return 2 * np.sin(t) - 3 * np.sin(3 * t)
 
-    xs = np.linspace(a, b, 100)
+    xs = np.linspace(left, right, 100)
     coeffs = covariance.basis.project(f, 5)
 
     result = covariance.basis.reconstruct(covariance.apply(coeffs), xs)
 
-    t = np.pi * (xs - a) / length
+    t = np.pi * (xs - left) / length
 
     expected = 2 * np.sin(t) - 1 / 3 * np.sin(3 * t)
 

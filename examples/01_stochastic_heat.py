@@ -18,7 +18,7 @@ NUM_X = 201  # Number of spatial evaluation points
 SEED = 42  # Random seed for reproducibility
 
 # Define the spatial domain [0, pi] and homogeneous Dirichlet boundary conditions
-domain = spde.Interval(a=0, b=np.pi)
+domain = spde.Interval(left=0, right=np.pi)
 boundary_conditions = spde.Dirichlet()
 
 # Construct the Laplacian and its associated orthonormal sine eigenbasis
@@ -49,7 +49,7 @@ result = simulator.simulate(initial_condition=initial_condition, rng=rng, t_span
 
 # Define spatial points at which the solution is reconstructed
 # This grid is independent of the spectral truncation level
-spatial_points = np.linspace(domain.a, domain.b, NUM_X)
+spatial_points = np.linspace(domain.left, domain.right, NUM_X)
 
 # Visualize the reconstructed spatiotemporal solution
 spde.plot_heatmap(result=result, xs=spatial_points)

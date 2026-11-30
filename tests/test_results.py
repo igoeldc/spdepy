@@ -12,8 +12,8 @@ from spdepy.operators import Laplacian
 from spdepy.results import SimulationResult
 
 
-def make_model(a=0.0, b=np.pi, num_modes=3):
-    domain = Interval(a, b)
+def make_model(left=0.0, right=np.pi, num_modes=3):
+    domain = Interval(left, right)
     basis = SineBasis(domain)
     operator = Laplacian(domain, Dirichlet())
     covariance = SpectralCovariance(basis, lambda k: 1.0)
@@ -336,7 +336,7 @@ def test_independent_results(model, times, coeffs):
 
 
 @pytest.mark.parametrize(
-    "a, b",
+    "left, right",
     [
         (0.0, np.pi),
         (0.0, 1.0),
@@ -349,12 +349,12 @@ def test_independent_results(model, times, coeffs):
 @pytest.mark.parametrize("num_modes", [1, 3, 10])
 @pytest.mark.parametrize("num_times", [1, 2, 10])
 @pytest.mark.parametrize("num_points", [1, 5, 100])
-def test_analytical_reconstruction(a, b, num_modes, num_times, num_points):
-    model = make_model(a, b, num_modes)
+def test_analytical_reconstruction(left, right, num_modes, num_times, num_points):
+    model = make_model(left, right, num_modes)
     times = np.linspace(0, 1, num_times)
     rng = np.random.default_rng(42)
     coeffs = rng.standard_normal((num_times, num_modes))
-    xs = np.linspace(a, b, num_points)
+    xs = np.linspace(left, right, num_points)
 
     result = SimulationResult(model, times, coeffs)
     actual = result.reconstruct(xs)
@@ -362,7 +362,7 @@ def test_analytical_reconstruction(a, b, num_modes, num_times, num_points):
     expected = np.zeros((num_times, num_points))
 
     for k in range(1, num_modes + 1):
-        phi = np.sqrt(2 / (b - a)) * np.sin(k * np.pi * (xs - a) / (b - a))
+        phi = np.sqrt(2 / (right - left)) * np.sin(k * np.pi * (xs - left) / (right - left))
         expected += coeffs[:, k - 1, None] * phi[None, :]
 
     assert actual.shape == (num_times, num_points)
@@ -653,7 +653,7 @@ def test_single_mode_single_point_single_time():
 
 
 @pytest.mark.parametrize(
-    "a, b",
+    "left, right",
     [
         (0.0, np.pi),
         (-1.0, 1.0),
@@ -662,10 +662,10 @@ def test_single_mode_single_point_single_time():
     ],
 )
 @pytest.mark.parametrize("num_modes", [1, 3, 10])
-def test_reconstruction_consistency(a, b, num_modes):
-    model = make_model(a, b, num_modes)
+def test_reconstruction_consistency(left, right, num_modes):
+    model = make_model(left, right, num_modes)
     times = np.linspace(0, 1, 10)
-    xs = np.linspace(a, b, 20)
+    xs = np.linspace(left, right, 20)
 
     rng = np.random.default_rng(42)
     coeffs = rng.standard_normal((len(times), num_modes))

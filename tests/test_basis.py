@@ -35,13 +35,13 @@ RTOL = 1e-10
 
 @pytest.fixture(params=VALID_INTERVALS)
 def basis(request):
-    a, b = request.param
-    return SineBasis(Interval(a, b))
+    left, right = request.param
+    return SineBasis(Interval(left, right))
 
 
-@pytest.mark.parametrize("a, b", VALID_INTERVALS)
-def test_construction(a, b):
-    domain = Interval(a, b)
+@pytest.mark.parametrize("left, right", VALID_INTERVALS)
+def test_construction(left, right):
+    domain = Interval(left, right)
     basis = SineBasis(domain)
 
     assert basis.domain is domain
@@ -69,10 +69,10 @@ def test_is_orthonormal_read_only(basis):
 
 @pytest.mark.parametrize("k", [1, 2, 3, 5, 10])
 def test_evaluate_boundaries(basis, k):
-    a, b = basis.domain.bounds
+    left, right = basis.domain.bounds
 
     np.testing.assert_allclose(
-        basis.evaluate(k, [a, b]),
+        basis.evaluate(k, [left, right]),
         [0.0, 0.0],
         atol=ATOL,
         rtol=RTOL,
@@ -80,11 +80,11 @@ def test_evaluate_boundaries(basis, k):
 
 
 def test_evaluate_known_values(basis):
-    a, b = basis.domain.bounds
-    L = b - a
+    left, right = basis.domain.bounds
+    L = right - left
     normalization = np.sqrt(2 / L)
 
-    xs = [a, a + L / 4, a + L / 2, a + 3 * L / 4, b]
+    xs = [left, left + L / 4, left + L / 2, left + 3 * L / 4, right]
 
     expected = normalization * np.array(
         [
@@ -105,10 +105,10 @@ def test_evaluate_known_values(basis):
 
 
 def test_evaluate_second_mode(basis):
-    a, b = basis.domain.bounds
-    L = b - a
+    left, right = basis.domain.bounds
+    L = right - left
 
-    xs = [a, a + L / 4, a + L / 2, a + 3 * L / 4, b]
+    xs = [left, left + L / 4, left + L / 2, left + 3 * L / 4, right]
     expected = np.sqrt(2 / L) * np.array([0, 1, 0, -1, 0])
 
     np.testing.assert_allclose(
@@ -141,8 +141,8 @@ def test_evaluate_single_element_array(basis):
 
 @pytest.mark.parametrize("shape", [(5,), (2, 3), (2, 3, 4)])
 def test_evaluate_shape_preservation(basis, shape):
-    a, b = basis.domain.bounds
-    xs = np.linspace(a, b, np.prod(shape)).reshape(shape)
+    left, right = basis.domain.bounds
+    xs = np.linspace(left, right, np.prod(shape)).reshape(shape)
 
     result = basis.evaluate(1, xs)
 
@@ -164,12 +164,12 @@ def test_evaluate_numpy_integer_mode(basis):
 
 @pytest.mark.parametrize("k", [1, 2, 3, 5, 10])
 def test_normalization(basis, k):
-    a, b = basis.domain.bounds
+    left, right = basis.domain.bounds
 
     integral, _ = quad(
         lambda x: basis.evaluate(k, x) ** 2,
-        a,
-        b,
+        left,
+        right,
     )
 
     assert integral == pytest.approx(1.0, abs=ATOL, rel=RTOL)
@@ -180,19 +180,19 @@ def test_normalization(basis, k):
     [(1, 2), (1, 3), (2, 3), (2, 5), (5, 10)],
 )
 def test_orthogonality(basis, j, k):
-    a, b = basis.domain.bounds
+    left, right = basis.domain.bounds
 
     integral, _ = quad(
         lambda x: basis.evaluate(j, x) * basis.evaluate(k, x),
-        a,
-        b,
+        left,
+        right,
     )
 
     assert integral == pytest.approx(0.0, abs=ATOL)
 
 
 def test_gram_matrix(basis):
-    a, b = basis.domain.bounds
+    left, right = basis.domain.bounds
     num_modes = 5
     gram = np.zeros((num_modes, num_modes))
 
@@ -200,8 +200,8 @@ def test_gram_matrix(basis):
         for k in range(1, num_modes + 1):
             integral, _ = quad(
                 lambda x, j, k: basis.evaluate(j, x) * basis.evaluate(k, x),
-                a,
-                b,
+                left,
+                right,
                 args=(j, k),
             )
             gram[j - 1, k - 1] = integral
@@ -219,8 +219,8 @@ def test_gram_matrix(basis):
     [(1, 1), (1, 10), (3, 5), (5, 3), (10, 100)],
 )
 def test_matrix_shape(basis, num_modes, num_coords):
-    a, b = basis.domain.bounds
-    xs = np.linspace(a, b, num_coords)
+    left, right = basis.domain.bounds
+    xs = np.linspace(left, right, num_coords)
 
     matrix = basis.matrix(num_modes, xs)
 
@@ -229,10 +229,10 @@ def test_matrix_shape(basis, num_modes, num_coords):
 
 
 def test_matrix_known_values(basis):
-    a, b = basis.domain.bounds
-    L = b - a
+    left, right = basis.domain.bounds
+    L = right - left
 
-    xs = [a, a + L / 4, a + L / 2, b]
+    xs = [left, left + L / 4, left + L / 2, right]
 
     expected = np.sqrt(2 / L) * np.array(
         [
@@ -252,8 +252,8 @@ def test_matrix_known_values(basis):
 
 
 def test_matrix_columns_match_evaluate(basis):
-    a, b = basis.domain.bounds
-    xs = np.linspace(a, b, 20)
+    left, right = basis.domain.bounds
+    xs = np.linspace(left, right, 20)
     num_modes = 5
 
     matrix = basis.matrix(num_modes, xs)
@@ -357,8 +357,8 @@ def test_project_mode_outside_truncation(basis):
 
 
 def test_reconstruct_shape(basis):
-    a, b = basis.domain.bounds
-    xs = np.linspace(a, b, 20)
+    left, right = basis.domain.bounds
+    xs = np.linspace(left, right, 20)
 
     result = basis.reconstruct([1, 2, 3], xs)
 
@@ -367,8 +367,8 @@ def test_reconstruct_shape(basis):
 
 
 def test_reconstruct_zero_coefficients(basis):
-    a, b = basis.domain.bounds
-    xs = np.linspace(a, b, 20)
+    left, right = basis.domain.bounds
+    xs = np.linspace(left, right, 20)
 
     np.testing.assert_allclose(
         basis.reconstruct([0, 0, 0], xs),
@@ -379,8 +379,8 @@ def test_reconstruct_zero_coefficients(basis):
 
 
 def test_reconstruct_single_mode(basis):
-    a, b = basis.domain.bounds
-    xs = np.linspace(a, b, 20)
+    left, right = basis.domain.bounds
+    xs = np.linspace(left, right, 20)
 
     np.testing.assert_allclose(
         basis.reconstruct([0, 0, 2], xs),
@@ -391,10 +391,10 @@ def test_reconstruct_single_mode(basis):
 
 
 def test_reconstruct_known_values(basis):
-    a, b = basis.domain.bounds
-    L = b - a
+    left, right = basis.domain.bounds
+    L = right - left
 
-    xs = [a, a + L / 4, a + L / 2, a + 3 * L / 4, b]
+    xs = [left, left + L / 4, left + L / 2, left + 3 * L / 4, right]
 
     expected = np.sqrt(2 / L) * np.array(
         [
@@ -415,10 +415,10 @@ def test_reconstruct_known_values(basis):
 
 
 def test_reconstruct_boundaries(basis):
-    a, b = basis.domain.bounds
+    left, right = basis.domain.bounds
 
     np.testing.assert_allclose(
-        basis.reconstruct([1, -2, 3, -4, 5], [a, b]),
+        basis.reconstruct([1, -2, 3, -4, 5], [left, right]),
         [0, 0],
         atol=ATOL,
         rtol=RTOL,
@@ -448,12 +448,12 @@ def test_reconstruct_then_project(basis):
 
 
 def test_project_then_reconstruct(basis):
-    a, b = basis.domain.bounds
-    L = b - a
-    xs = np.linspace(a, b, 100)
+    left, right = basis.domain.bounds
+    L = right - left
+    xs = np.linspace(left, right, 100)
 
     def f(x):
-        return 2 * np.sin(np.pi * (x - a) / L) - 3 * np.sin(3 * np.pi * (x - a) / L)
+        return 2 * np.sin(np.pi * (x - left) / L) - 3 * np.sin(3 * np.pi * (x - left) / L)
 
     coeffs = basis.project(f, 5)
     reconstructed = basis.reconstruct(coeffs, xs)
@@ -467,13 +467,13 @@ def test_project_then_reconstruct(basis):
 
 
 def test_parseval_identity(basis):
-    a, b = basis.domain.bounds
+    left, right = basis.domain.bounds
     coeffs = np.array([1.0, -2.0, 3.0, 0.5])
 
     def squared_function(x):
         return basis.reconstruct(coeffs, [x])[0] ** 2
 
-    integral, _ = quad(squared_function, a, b)
+    integral, _ = quad(squared_function, left, right)
 
     assert integral == pytest.approx(
         np.sum(coeffs**2),
@@ -483,15 +483,15 @@ def test_parseval_identity(basis):
 
 
 def test_projection_error_decreases(basis):
-    a, b = basis.domain.bounds
+    left, right = basis.domain.bounds
 
     def projection_error(num_modes):
         coeffs = basis.project(lambda x: 1.0, num_modes)
 
         integral, _ = quad(
             lambda x: (1.0 - basis.reconstruct(coeffs, [x])[0]) ** 2,
-            a,
-            b,
+            left,
+            right,
         )
 
         return integral

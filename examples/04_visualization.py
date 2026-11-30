@@ -18,7 +18,7 @@ NUM_X = 201
 SEED = 42
 
 # Construct the stochastic heat equation model
-domain = spde.Interval(a=0, b=np.pi)
+domain = spde.Interval(left=0, right=np.pi)
 boundary_conditions = spde.Dirichlet()
 
 laplacian = spde.Laplacian(
@@ -53,7 +53,7 @@ result = simulator.simulate(
 )
 
 # Define spatial evaluation points
-spatial_points = np.linspace(domain.a, domain.b, NUM_X)
+spatial_points = np.linspace(domain.left, domain.right, NUM_X)
 
 # Select a temporal index and spatial location for the cross-sectional plots
 time_index = result.num_times // 2

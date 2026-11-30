@@ -19,7 +19,7 @@ NUM_PATHS = 2000
 SEED = 42
 
 # Construct the spatial domain, boundary conditions, and Laplacian
-domain = spde.Interval(a=0, b=np.pi)
+domain = spde.Interval(left=0, right=np.pi)
 boundary_conditions = spde.Dirichlet()
 
 laplacian = spde.Laplacian(
@@ -66,7 +66,7 @@ deterministic_result = deterministic_simulator.simulate(
 )
 
 times = deterministic_result.times
-spatial_points = np.linspace(domain.a, domain.b, NUM_X)
+spatial_points = np.linspace(domain.left, domain.right, NUM_X)
 
 # Reconstruct the numerical solution
 numerical_solution = deterministic_result.reconstruct(

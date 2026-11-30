@@ -75,21 +75,21 @@ class Simulator:
         t_span = self._valid_t_span(t_span)
         dt = valid_pos_real("dt", dt)
 
-        num_steps = int(np.floor((t_span.b - t_span.a) / dt))
-        last_full_step = t_span.a + num_steps * dt
+        num_steps = int(np.floor((t_span.right - t_span.left) / dt))
+        last_full_step = t_span.left + num_steps * dt
 
-        if last_full_step >= t_span.b:
-            return np.linspace(t_span.a, t_span.b, num_steps + 1, dtype=np.float64)
+        if last_full_step >= t_span.right:
+            return np.linspace(t_span.left, t_span.right, num_steps + 1, dtype=np.float64)
         else:
-            times = np.linspace(t_span.a, last_full_step, num_steps + 1, dtype=np.float64)
-            return np.append(times, t_span.b)
+            times = np.linspace(t_span.left, last_full_step, num_steps + 1, dtype=np.float64)
+            return np.append(times, t_span.right)
 
     def _times_from_num_steps(self, t_span: Interval | tuple[float, float], num_steps: int) -> np.ndarray:
         """Generate an array of times from a time span and number of steps."""
         t_span = self._valid_t_span(t_span)
         num_steps = valid_pos_int("num_steps", num_steps)
 
-        return np.linspace(t_span.a, t_span.b, num_steps + 1, dtype=np.float64)
+        return np.linspace(t_span.left, t_span.right, num_steps + 1, dtype=np.float64)
 
     def _resolve_times(
         self,

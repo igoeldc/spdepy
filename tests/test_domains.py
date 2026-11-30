@@ -15,84 +15,84 @@ VALID_INTERVALS = [
 RELATIVE_POSITIONS = [0, 0.25, 0.5, 0.75, 1]
 
 
-@pytest.mark.parametrize("a, b", VALID_INTERVALS)
-def test_interval_construction(a, b):
-    interval = domains.Interval(a, b)
-    assert interval.a == float(a)
-    assert interval.b == float(b)
-    assert type(interval.a) is float
-    assert type(interval.b) is float
+@pytest.mark.parametrize("left, right", VALID_INTERVALS)
+def test_interval_construction(left, right):
+    interval = domains.Interval(left, right)
+    assert interval.left == float(left)
+    assert interval.right == float(right)
+    assert type(interval.left) is float
+    assert type(interval.right) is float
 
 
-@pytest.mark.parametrize("a, b", VALID_INTERVALS)
-def test_interval_length_and_midpoint(a, b):
-    interval = domains.Interval(a, b)
-    assert interval.length == pytest.approx(float(b) - float(a))
-    assert interval.midpoint == pytest.approx((float(a) + float(b)) / 2)
+@pytest.mark.parametrize("left, right", VALID_INTERVALS)
+def test_interval_length_and_midpoint(left, right):
+    interval = domains.Interval(left, right)
+    assert interval.length == pytest.approx(float(right) - float(left))
+    assert interval.midpoint == pytest.approx((float(left) + float(right)) / 2)
 
 
-@pytest.mark.parametrize("a, b", VALID_INTERVALS)
-def test_interval_dimension(a, b):
-    interval = domains.Interval(a, b)
+@pytest.mark.parametrize("left, right", VALID_INTERVALS)
+def test_interval_dimension(left, right):
+    interval = domains.Interval(left, right)
     assert interval.dimension == 1
 
 
-@pytest.mark.parametrize("a, b", VALID_INTERVALS)
-def test_interval_bounds(a, b):
-    interval = domains.Interval(a, b)
-    assert interval.bounds == (float(a), float(b))
+@pytest.mark.parametrize("left, right", VALID_INTERVALS)
+def test_interval_bounds(left, right):
+    interval = domains.Interval(left, right)
+    assert interval.bounds == (float(left), float(right))
 
 
-@pytest.mark.parametrize("attribute", ["a", "b", "length", "midpoint", "dimension", "bounds"])
+@pytest.mark.parametrize("attribute", ["left", "right", "length", "midpoint", "dimension", "bounds"])
 def test_read_only_properties(attribute):
     interval = domains.Interval(0, 1)
     with pytest.raises(AttributeError):
         setattr(interval, attribute, 10)
 
 
-@pytest.mark.parametrize("a, b", VALID_INTERVALS)
+@pytest.mark.parametrize("left, right", VALID_INTERVALS)
 @pytest.mark.parametrize("r", RELATIVE_POSITIONS)
-def test_interval_contains(a, b, r):
-    interval = domains.Interval(a, b)
-    x = (1 - r) * float(a) + r * float(b)
+def test_interval_contains(left, right, r):
+    interval = domains.Interval(left, right)
+    x = (1 - r) * float(left) + r * float(right)
     assert interval.contains(x) is True
 
 
-@pytest.mark.parametrize("a, b", VALID_INTERVALS)
-def test_interval_excludes_external_points(a, b):
-    interval = domains.Interval(a, b)
-    assert interval.contains(float(a) - 0.1) is False
-    assert interval.contains(float(b) + 0.1) is False
+@pytest.mark.parametrize("left, right", VALID_INTERVALS)
+def test_interval_excludes_external_points(left, right):
+    interval = domains.Interval(left, right)
+    assert interval.contains(float(left) - 0.1) is False
+    assert interval.contains(float(right) + 0.1) is False
 
 
-@pytest.mark.parametrize("a, b", VALID_INTERVALS)
+@pytest.mark.parametrize("left, right", VALID_INTERVALS)
 @pytest.mark.parametrize("r", RELATIVE_POSITIONS)
-def test_interval_to_reference(a, b, r):
-    interval = domains.Interval(a, b)
-    x = (1 - r) * float(a) + r * float(b)
+def test_interval_to_reference(left, right, r):
+    interval = domains.Interval(left, right)
+    x = (1 - r) * float(left) + r * float(right)
     assert interval.to_reference(x) == pytest.approx(r * np.pi)
 
 
-@pytest.mark.parametrize("a, b", VALID_INTERVALS)
+@pytest.mark.parametrize("left, right", VALID_INTERVALS)
 @pytest.mark.parametrize("r", RELATIVE_POSITIONS)
-def test_interval_from_reference(a, b, r):
-    interval = domains.Interval(a, b)
-    x = (1 - r) * float(a) + r * float(b)
+def test_interval_from_reference(left, right, r):
+    interval = domains.Interval(left, right)
+    x = (1 - r) * float(left) + r * float(right)
     assert interval.from_reference(r * np.pi) == pytest.approx(x)
 
 
-@pytest.mark.parametrize("a, b", VALID_INTERVALS)
+@pytest.mark.parametrize("left, right", VALID_INTERVALS)
 @pytest.mark.parametrize("r", RELATIVE_POSITIONS)
-def test_interval_to_and_from_reference(a, b, r):
-    interval = domains.Interval(a, b)
-    x = (1 - r) * float(a) + r * float(b)
+def test_interval_to_and_from_reference(left, right, r):
+    interval = domains.Interval(left, right)
+    x = (1 - r) * float(left) + r * float(right)
     assert interval.from_reference(interval.to_reference(x)) == pytest.approx(x)
 
 
-@pytest.mark.parametrize("a, b", VALID_INTERVALS)
+@pytest.mark.parametrize("left, right", VALID_INTERVALS)
 @pytest.mark.parametrize("r", RELATIVE_POSITIONS)
-def test_interval_from_and_to_reference(a, b, r):
-    interval = domains.Interval(a, b)
+def test_interval_from_and_to_reference(left, right, r):
+    interval = domains.Interval(left, right)
     ref_x = r * np.pi
     assert interval.to_reference(interval.from_reference(ref_x)) == pytest.approx(ref_x)
 
@@ -115,16 +115,16 @@ def test_from_reference_array():
     np.testing.assert_allclose(result, expected, atol=1e-12)
 
 
-@pytest.mark.parametrize("a, b", VALID_INTERVALS)
-def test_array_round_trip(a, b):
-    interval = domains.Interval(a, b)
-    x = np.linspace(float(a), float(b), 100)
+@pytest.mark.parametrize("left, right", VALID_INTERVALS)
+def test_array_round_trip(left, right):
+    interval = domains.Interval(left, right)
+    x = np.linspace(float(left), float(right), 100)
     result = interval.from_reference(interval.to_reference(x))
     np.testing.assert_allclose(result, x, atol=1e-12)
 
 
 @pytest.mark.parametrize(
-    "a, b",
+    "left, right",
     [
         (1, 0),
         (1, 1),
@@ -138,9 +138,9 @@ def test_array_round_trip(a, b):
         (2**53, 2**53 + 1),
     ],
 )
-def test_reject_invalid_interval(a, b):
+def test_reject_invalid_interval(left, right):
     with pytest.raises(ValueError):
-        domains.Interval(a, b)
+        domains.Interval(left, right)
 
 
 @pytest.mark.parametrize(

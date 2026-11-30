@@ -44,15 +44,15 @@ def _assert_allclose(
 
 
 def make_result(
-    a=0.0,
-    b=np.pi,
+    left=0.0,
+    right=np.pi,
     num_modes=3,
     times=None,
 ):
     if times is None:
         times = [0.0, 0.1, 0.4, 1.0]
 
-    domain = Interval(a, b)
+    domain = Interval(left, right)
     basis = SineBasis(domain)
     operator = Laplacian(domain, Dirichlet())
     covariance = SpectralCovariance(basis, lambda k: 1.0)
@@ -99,13 +99,13 @@ def ax3d():
 
 def analytical_solution(result, xs):
     xs = np.asarray(xs, dtype=np.float64)
-    a, b = result.domain.bounds
-    length = b - a
+    left, right = result.domain.bounds
+    length = right - left
 
     expected = np.zeros((result.num_times, xs.size))
 
     for k in range(1, result.num_modes + 1):
-        phi = np.sqrt(2 / length) * np.sin(k * np.pi * (xs - a) / length)
+        phi = np.sqrt(2 / length) * np.sin(k * np.pi * (xs - left) / length)
         expected += result.coeffs[:, k - 1, None] * phi[None, :]
 
     return expected
@@ -401,7 +401,7 @@ def test_snapshot_data(result, xs, index):
 
 
 @pytest.mark.parametrize(
-    "a, b",
+    "left, right",
     [
         (0.0, np.pi),
         (0.0, 1.0),
@@ -412,9 +412,9 @@ def test_snapshot_data(result, xs, index):
     ],
 )
 @pytest.mark.parametrize("num_modes", [1, 3, 10])
-def test_snapshot_arbitrary_domains(a, b, num_modes):
-    result = make_result(a, b, num_modes)
-    xs = np.linspace(a, b, 51)
+def test_snapshot_arbitrary_domains(left, right, num_modes):
+    result = make_result(left, right, num_modes)
+    xs = np.linspace(left, right, 51)
 
     ax = plot_snapshot(result, 1, xs)
     expected = analytical_solution(result, xs)[1]
@@ -563,7 +563,7 @@ def test_trajectory_data(result, x):
 
 
 @pytest.mark.parametrize(
-    "a, b",
+    "left, right",
     [
         (0.0, np.pi),
         (0.0, 1.0),
@@ -574,9 +574,9 @@ def test_trajectory_data(result, x):
     ],
 )
 @pytest.mark.parametrize("num_modes", [1, 3, 10])
-def test_trajectory_arbitrary_domains(a, b, num_modes):
-    result = make_result(a, b, num_modes)
-    x = a + (b - a) / 3
+def test_trajectory_arbitrary_domains(left, right, num_modes):
+    result = make_result(left, right, num_modes)
+    x = left + (right - left) / 3
 
     ax = plot_trajectory(result, x)
     expected = analytical_solution(result, [x])[:, 0]
@@ -838,7 +838,7 @@ def test_heatmap_data(result, xs):
 
 
 @pytest.mark.parametrize(
-    "a, b",
+    "left, right",
     [
         (0.0, np.pi),
         (0.0, 1.0),
@@ -849,9 +849,9 @@ def test_heatmap_data(result, xs):
     ],
 )
 @pytest.mark.parametrize("num_modes", [1, 3, 10])
-def test_heatmap_arbitrary_domains(a, b, num_modes):
-    result = make_result(a, b, num_modes)
-    xs = np.linspace(a, b, 21)
+def test_heatmap_arbitrary_domains(left, right, num_modes):
+    result = make_result(left, right, num_modes)
+    xs = np.linspace(left, right, 21)
 
     ax = plot_heatmap(result, xs, colorbar=False)
     mesh = ax.collections[0]
@@ -1022,7 +1022,7 @@ def test_surface_keyword_arguments(result, xs):
 
 
 @pytest.mark.parametrize(
-    "a, b",
+    "left, right",
     [
         (0.0, np.pi),
         (0.0, 1.0),
@@ -1033,9 +1033,9 @@ def test_surface_keyword_arguments(result, xs):
     ],
 )
 @pytest.mark.parametrize("num_modes", [1, 3, 10])
-def test_surface_coordinates_and_data(a, b, num_modes, ax3d, monkeypatch):
-    result = make_result(a, b, num_modes)
-    xs = np.linspace(a, b, 21)
+def test_surface_coordinates_and_data(left, right, num_modes, ax3d, monkeypatch):
+    result = make_result(left, right, num_modes)
+    xs = np.linspace(left, right, 21)
     calls = []
 
     original = ax3d.plot_surface

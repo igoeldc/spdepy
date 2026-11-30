@@ -34,13 +34,13 @@ RTOL = 1e-10
 
 @pytest.fixture(params=VALID_INTERVALS)
 def laplacian(request):
-    a, b = request.param
-    return Laplacian(Interval(a, b), Dirichlet())
+    left, right = request.param
+    return Laplacian(Interval(left, right), Dirichlet())
 
 
-@pytest.mark.parametrize("a, b", VALID_INTERVALS)
-def test_construction(a, b):
-    domain = Interval(a, b)
+@pytest.mark.parametrize("left, right", VALID_INTERVALS)
+def test_construction(left, right):
+    domain = Interval(left, right)
     bc = Dirichlet()
     operator = Laplacian(domain, bc)
 
@@ -438,14 +438,14 @@ def test_apply_self_adjointness(laplacian):
 
 
 def test_apply_and_reconstruct(laplacian):
-    a, b = laplacian.domain.bounds
+    left, right = laplacian.domain.bounds
     length = laplacian.domain.length
-    xs = np.linspace(a, b, 100)
+    xs = np.linspace(left, right, 100)
 
     coeffs = np.array([2.0, -3.0, 5.0])
     result = laplacian.eigenbasis.reconstruct(laplacian.apply(coeffs), xs)
 
-    t = np.pi * (xs - a) / length
+    t = np.pi * (xs - left) / length
 
     expected = np.sqrt(2 / length) * (np.pi / length) ** 2 * (-2 * np.sin(t) + 12 * np.sin(2 * t) - 45 * np.sin(3 * t))
 
@@ -458,18 +458,18 @@ def test_apply_and_reconstruct(laplacian):
 
 
 def test_project_apply_reconstruct(laplacian):
-    a, b = laplacian.domain.bounds
+    left, right = laplacian.domain.bounds
     length = laplacian.domain.length
 
     def f(x):
-        t = np.pi * (x - a) / length
+        t = np.pi * (x - left) / length
         return 2 * np.sin(t) - 3 * np.sin(3 * t)
 
-    xs = np.linspace(a, b, 100)
+    xs = np.linspace(left, right, 100)
     coeffs = laplacian.eigenbasis.project(f, 5)
     result = laplacian.eigenbasis.reconstruct(laplacian.apply(coeffs), xs)
 
-    t = np.pi * (xs - a) / length
+    t = np.pi * (xs - left) / length
 
     expected = (np.pi / length) ** 2 * (-2 * np.sin(t) + 27 * np.sin(3 * t))
 

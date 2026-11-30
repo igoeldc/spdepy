@@ -67,8 +67,8 @@ NUM_STD = 6
 
 @pytest.fixture(params=VALID_INTERVALS)
 def basis(request):
-    a, b = request.param
-    return SineBasis(Interval(a, b))
+    left, right = request.param
+    return SineBasis(Interval(left, right))
 
 
 @pytest.fixture

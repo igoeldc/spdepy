@@ -28,14 +28,14 @@ NUM_STANDARD_ERRORS = 6.0
 
 
 def make_simulator(
-    a=0.0,
-    b=np.pi,
+    left=0.0,
+    right=np.pi,
     num_modes=5,
     theta=1.0,
     sigma=0.0,
     eigenvalues=lambda k: 1.0,
 ):
-    domain = Interval(a, b)
+    domain = Interval(left, right)
     basis = SineBasis(domain)
     operator = Laplacian(domain, Dirichlet())
     covariance = SpectralCovariance(basis, eigenvalues)
@@ -45,29 +45,29 @@ def make_simulator(
     return Simulator(ExactLinear(model))
 
 
-def analytical_eigenfunction(k, xs, a, b):
+def analytical_eigenfunction(k, xs, left, right):
     xs = np.asarray(xs, dtype=float)
-    length = b - a
+    length = right - left
 
-    return np.sqrt(2 / length) * np.sin(k * np.pi * (xs - a) / length)
-
-
-def analytical_eigenvalue(k, a, b):
-    return -((k * np.pi / (b - a)) ** 2)
+    return np.sqrt(2 / length) * np.sin(k * np.pi * (xs - left) / length)
 
 
-def analytical_coefficients(initial_coeffs, times, a, b, theta):
+def analytical_eigenvalue(k, left, right):
+    return -((k * np.pi / (right - left)) ** 2)
+
+
+def analytical_coefficients(initial_coeffs, times, left, right, theta):
     initial_coeffs = np.asarray(initial_coeffs, dtype=float)
     times = np.asarray(times, dtype=float)
     elapsed = times - times[0]
 
     ks = np.arange(1, initial_coeffs.size + 1)
-    eigenvalues = -((ks * np.pi / (b - a)) ** 2)
+    eigenvalues = -((ks * np.pi / (right - left)) ** 2)
 
     return initial_coeffs[None, :] * np.exp(theta * elapsed[:, None] * eigenvalues[None, :])
 
 
-def analytical_solution(initial_coeffs, times, xs, a, b, theta):
+def analytical_solution(initial_coeffs, times, xs, left, right, theta):
     initial_coeffs = np.asarray(initial_coeffs, dtype=float)
     times = np.asarray(times, dtype=float)
     xs = np.asarray(xs, dtype=float)
@@ -76,23 +76,23 @@ def analytical_solution(initial_coeffs, times, xs, a, b, theta):
     solution = np.zeros((times.size, xs.size))
 
     for k, coefficient in enumerate(initial_coeffs, start=1):
-        eigenvalue = analytical_eigenvalue(k, a, b)
-        eigenfunction = analytical_eigenfunction(k, xs, a, b)
+        eigenvalue = analytical_eigenvalue(k, left, right)
+        eigenfunction = analytical_eigenfunction(k, xs, left, right)
 
         solution += coefficient * np.exp(theta * eigenvalue * elapsed[:, None]) * eigenfunction[None, :]
 
     return solution
 
 
-@pytest.mark.parametrize("a, b", DOMAINS)
+@pytest.mark.parametrize("left, right", DOMAINS)
 @pytest.mark.parametrize("mode", [1, 2, 5])
 @pytest.mark.parametrize("theta", [0.1, 1.0, 5.0])
 @pytest.mark.parametrize("amplitude", [-2.0, 1.0, 3.0])
-def test_deterministic_single_eigenmode(a, b, mode, theta, amplitude):
-    simulator = make_simulator(a, b, num_modes=5, theta=theta)
+def test_deterministic_single_eigenmode(left, right, mode, theta, amplitude):
+    simulator = make_simulator(left, right, num_modes=5, theta=theta)
 
-    times = np.linspace(0, 1, 21) * (b - a) ** 2
-    xs = np.linspace(a, b, 101)
+    times = np.linspace(0, 1, 21) * (right - left) ** 2
+    xs = np.linspace(left, right, 101)
 
     initial_coeffs = np.zeros(5)
     initial_coeffs[mode - 1] = amplitude
@@ -103,8 +103,8 @@ def test_deterministic_single_eigenmode(a, b, mode, theta, amplitude):
         times=times,
     )
 
-    eigenvalue = analytical_eigenvalue(mode, a, b)
-    eigenfunction = analytical_eigenfunction(mode, xs, a, b)
+    eigenvalue = analytical_eigenvalue(mode, left, right)
+    eigenfunction = analytical_eigenfunction(mode, xs, left, right)
 
     expected = amplitude * np.exp(theta * eigenvalue * times[:, None]) * eigenfunction[None, :]
 
@@ -116,17 +116,17 @@ def test_deterministic_single_eigenmode(a, b, mode, theta, amplitude):
     )
 
 
-@pytest.mark.parametrize("a, b", DOMAINS)
+@pytest.mark.parametrize("left, right", DOMAINS)
 @pytest.mark.parametrize("num_modes", [1, 3, 5, 10, 20])
 @pytest.mark.parametrize("theta", [0.1, 1.0, 5.0])
-def test_deterministic_multiple_eigenmodes(a, b, num_modes, theta):
-    simulator = make_simulator(a, b, num_modes=num_modes, theta=theta)
+def test_deterministic_multiple_eigenmodes(left, right, num_modes, theta):
+    simulator = make_simulator(left, right, num_modes=num_modes, theta=theta)
 
     rng = np.random.default_rng(42)
     initial_coeffs = rng.standard_normal(num_modes)
 
-    times = np.linspace(0, 1, 31) * (b - a) ** 2
-    xs = np.linspace(a, b, 151)
+    times = np.linspace(0, 1, 31) * (right - left) ** 2
+    xs = np.linspace(left, right, 151)
 
     result = simulator.simulate(
         initial_coeffs,
@@ -134,9 +134,9 @@ def test_deterministic_multiple_eigenmodes(a, b, num_modes, theta):
         times=times,
     )
 
-    expected_coeffs = analytical_coefficients(initial_coeffs, times, a, b, theta)
+    expected_coeffs = analytical_coefficients(initial_coeffs, times, left, right, theta)
 
-    expected_solution = analytical_solution(initial_coeffs, times, xs, a, b, theta)
+    expected_solution = analytical_solution(initial_coeffs, times, xs, left, right, theta)
 
     assert_allclose(
         result.coeffs,
@@ -153,17 +153,17 @@ def test_deterministic_multiple_eigenmodes(a, b, num_modes, theta):
     )
 
 
-@pytest.mark.parametrize("a, b", DOMAINS)
+@pytest.mark.parametrize("left, right", DOMAINS)
 @pytest.mark.parametrize("mode", [1, 2, 5])
 @pytest.mark.parametrize("theta", [0.5, 1.0, 2.0])
-def test_callable_single_eigenmode(a, b, mode, theta):
-    simulator = make_simulator(a, b, num_modes=5, theta=theta)
+def test_callable_single_eigenmode(left, right, mode, theta):
+    simulator = make_simulator(left, right, num_modes=5, theta=theta)
 
-    times = np.linspace(0, 1, 21) * (b - a) ** 2
-    xs = np.linspace(a, b, 101)
+    times = np.linspace(0, 1, 21) * (right - left) ** 2
+    xs = np.linspace(left, right, 101)
 
     def initial_condition(x):
-        return float(analytical_eigenfunction(mode, x, a, b))
+        return float(analytical_eigenfunction(mode, x, left, right))
 
     result = simulator.simulate(
         initial_condition,
@@ -174,9 +174,9 @@ def test_callable_single_eigenmode(a, b, mode, theta):
     initial_coeffs = np.zeros(5)
     initial_coeffs[mode - 1] = 1.0
 
-    expected_coeffs = analytical_coefficients(initial_coeffs, times, a, b, theta)
+    expected_coeffs = analytical_coefficients(initial_coeffs, times, left, right, theta)
 
-    expected_solution = analytical_solution(initial_coeffs, times, xs, a, b, theta)
+    expected_solution = analytical_solution(initial_coeffs, times, xs, left, right, theta)
 
     assert_allclose(
         result.coeffs,
@@ -193,21 +193,21 @@ def test_callable_single_eigenmode(a, b, mode, theta):
     )
 
 
-@pytest.mark.parametrize("a, b", DOMAINS)
+@pytest.mark.parametrize("left, right", DOMAINS)
 @pytest.mark.parametrize("num_modes", [3, 5, 10])
-def test_callable_multiple_eigenmodes(a, b, num_modes):
-    simulator = make_simulator(a, b, num_modes=num_modes)
+def test_callable_multiple_eigenmodes(left, right, num_modes):
+    simulator = make_simulator(left, right, num_modes=num_modes)
 
     rng = np.random.default_rng(42)
     initial_coeffs = rng.standard_normal(num_modes)
 
-    times = np.linspace(0, 1, 21) * (b - a) ** 2
-    xs = np.linspace(a, b, 101)
+    times = np.linspace(0, 1, 21) * (right - left) ** 2
+    xs = np.linspace(left, right, 101)
 
     def initial_condition(x):
         return float(
             sum(
-                coefficient * analytical_eigenfunction(k, x, a, b)
+                coefficient * analytical_eigenfunction(k, x, left, right)
                 for k, coefficient in enumerate(initial_coeffs, start=1)
             )
         )
@@ -218,7 +218,7 @@ def test_callable_multiple_eigenmodes(a, b, num_modes):
         times=times,
     )
 
-    expected = analytical_solution(initial_coeffs, times, xs, a, b, 1.0)
+    expected = analytical_solution(initial_coeffs, times, xs, left, right, 1.0)
 
     assert_allclose(
         result.coeffs[0],
@@ -235,13 +235,13 @@ def test_callable_multiple_eigenmodes(a, b, num_modes):
     )
 
 
-@pytest.mark.parametrize("a, b", DOMAINS)
+@pytest.mark.parametrize("left, right", DOMAINS)
 @pytest.mark.parametrize("num_modes", [1, 5, 10])
-def test_deterministic_zero_initial_condition(a, b, num_modes):
-    simulator = make_simulator(a, b, num_modes=num_modes)
+def test_deterministic_zero_initial_condition(left, right, num_modes):
+    simulator = make_simulator(left, right, num_modes=num_modes)
 
     times = np.linspace(0, 1, 21)
-    xs = np.linspace(a, b, 101)
+    xs = np.linspace(left, right, 101)
 
     result = simulator.simulate(
         np.zeros(num_modes),
@@ -260,16 +260,16 @@ def test_deterministic_zero_initial_condition(a, b, num_modes):
     )
 
 
-@pytest.mark.parametrize("a, b", DOMAINS)
+@pytest.mark.parametrize("left, right", DOMAINS)
 @pytest.mark.parametrize("theta", [0.1, 1.0, 5.0])
-def test_deterministic_nonuniform_time_grid(a, b, theta):
-    simulator = make_simulator(a, b, theta=theta)
+def test_deterministic_nonuniform_time_grid(left, right, theta):
+    simulator = make_simulator(left, right, theta=theta)
 
     initial_coeffs = np.array([1.0, -2.0, 0.5, 3.0, -1.0])
 
-    times = np.array([0.0, 1e-8, 1e-5, 0.001, 0.01, 0.2, 0.21, 1.0]) * (b - a) ** 2
+    times = np.array([0.0, 1e-8, 1e-5, 0.001, 0.01, 0.2, 0.21, 1.0]) * (right - left) ** 2
 
-    xs = np.linspace(a, b, 101)
+    xs = np.linspace(left, right, 101)
 
     result = simulator.simulate(
         initial_coeffs,
@@ -277,7 +277,7 @@ def test_deterministic_nonuniform_time_grid(a, b, theta):
         times=times,
     )
 
-    expected = analytical_solution(initial_coeffs, times, xs, a, b, theta)
+    expected = analytical_solution(initial_coeffs, times, xs, left, right, theta)
 
     assert_array_equal(result.times, times)
 
@@ -291,12 +291,12 @@ def test_deterministic_nonuniform_time_grid(a, b, theta):
 
 @pytest.mark.parametrize("start_time", [-10.0, -1.0, 0.0, 5.0, 100.0])
 def test_deterministic_nonzero_initial_time(start_time):
-    a, b = 0.0, np.pi
-    simulator = make_simulator(a, b)
+    left, right = 0.0, np.pi
+    simulator = make_simulator(left, right)
 
     initial_coeffs = np.array([1.0, 2.0, -1.0, 0.5, 3.0])
     times = start_time + np.linspace(0, 1, 21)
-    xs = np.linspace(a, b, 101)
+    xs = np.linspace(left, right, 101)
 
     result = simulator.simulate(
         initial_coeffs,
@@ -304,7 +304,7 @@ def test_deterministic_nonzero_initial_time(start_time):
         times=times,
     )
 
-    expected = analytical_solution(initial_coeffs, times, xs, a, b, 1.0)
+    expected = analytical_solution(initial_coeffs, times, xs, left, right, 1.0)
 
     assert_allclose(
         result.reconstruct(xs),
@@ -314,14 +314,14 @@ def test_deterministic_nonzero_initial_time(start_time):
     )
 
 
-@pytest.mark.parametrize("a, b", DOMAINS)
+@pytest.mark.parametrize("left, right", DOMAINS)
 @pytest.mark.parametrize("num_modes", [1, 5, 20])
-def test_deterministic_boundary_conditions(a, b, num_modes):
-    simulator = make_simulator(a, b, num_modes=num_modes)
+def test_deterministic_boundary_conditions(left, right, num_modes):
+    simulator = make_simulator(left, right, num_modes=num_modes)
 
     rng = np.random.default_rng(42)
     initial_coeffs = rng.standard_normal(num_modes)
-    times = np.linspace(0, 1, 21) * (b - a) ** 2
+    times = np.linspace(0, 1, 21) * (right - left) ** 2
 
     result = simulator.simulate(
         initial_coeffs,
@@ -330,36 +330,36 @@ def test_deterministic_boundary_conditions(a, b, num_modes):
     )
 
     assert_allclose(
-        result.reconstruct([a, b]),
+        result.reconstruct([left, right]),
         np.zeros((times.size, 2)),
         rtol=0,
         atol=ATOL,
     )
 
     assert_allclose(
-        result.trajectory(a),
+        result.trajectory(left),
         np.zeros(times.size),
         rtol=0,
         atol=ATOL,
     )
 
     assert_allclose(
-        result.trajectory(b),
+        result.trajectory(right),
         np.zeros(times.size),
         rtol=0,
         atol=ATOL,
     )
 
 
-@pytest.mark.parametrize("a, b", DOMAINS)
+@pytest.mark.parametrize("left, right", DOMAINS)
 @pytest.mark.parametrize("num_modes", [1, 5, 10])
 @pytest.mark.parametrize("theta", [0.1, 1.0, 5.0])
-def test_deterministic_energy_dissipation(a, b, num_modes, theta):
-    simulator = make_simulator(a, b, num_modes=num_modes, theta=theta)
+def test_deterministic_energy_dissipation(left, right, num_modes, theta):
+    simulator = make_simulator(left, right, num_modes=num_modes, theta=theta)
 
     rng = np.random.default_rng(42)
     initial_coeffs = rng.standard_normal(num_modes)
-    times = np.linspace(0, 1, 101) * (b - a) ** 2
+    times = np.linspace(0, 1, 101) * (right - left) ** 2
 
     result = simulator.simulate(
         initial_coeffs,
@@ -372,7 +372,7 @@ def test_deterministic_energy_dissipation(a, b, num_modes, theta):
     expected_energy = np.zeros(times.size)
 
     for k, coefficient in enumerate(initial_coeffs, start=1):
-        eigenvalue = analytical_eigenvalue(k, a, b)
+        eigenvalue = analytical_eigenvalue(k, left, right)
 
         expected_energy += coefficient**2 * np.exp(2 * theta * eigenvalue * times)
 
@@ -386,16 +386,16 @@ def test_deterministic_energy_dissipation(a, b, num_modes, theta):
     assert np.all(np.diff(actual_energy) <= 0)
 
 
-@pytest.mark.parametrize("a, b", DOMAINS)
+@pytest.mark.parametrize("left, right", DOMAINS)
 @pytest.mark.parametrize("num_modes", [1, 5, 10])
-def test_deterministic_spatial_energy(a, b, num_modes):
-    simulator = make_simulator(a, b, num_modes=num_modes)
+def test_deterministic_spatial_energy(left, right, num_modes):
+    simulator = make_simulator(left, right, num_modes=num_modes)
 
     rng = np.random.default_rng(42)
     initial_coeffs = rng.standard_normal(num_modes)
 
-    times = np.linspace(0, 0.1, 11) * (b - a) ** 2
-    xs = np.linspace(a, b, 2001)
+    times = np.linspace(0, 0.1, 11) * (right - left) ** 2
+    xs = np.linspace(left, right, 2001)
 
     result = simulator.simulate(
         initial_coeffs,
@@ -411,7 +411,7 @@ def test_deterministic_spatial_energy(a, b, num_modes):
         axis=1,
     )
 
-    expected_coeffs = analytical_coefficients(initial_coeffs, times, a, b, 1.0)
+    expected_coeffs = analytical_coefficients(initial_coeffs, times, left, right, 1.0)
 
     expected_energy = np.sum(expected_coeffs**2, axis=1)
 
@@ -423,16 +423,16 @@ def test_deterministic_spatial_energy(a, b, num_modes):
     )
 
 
-@pytest.mark.parametrize("a, b", DOMAINS)
+@pytest.mark.parametrize("left, right", DOMAINS)
 @pytest.mark.parametrize("num_modes", [1, 3, 5, 10])
-def test_spectral_truncation_excludes_higher_modes(a, b, num_modes):
-    simulator = make_simulator(a, b, num_modes=num_modes)
+def test_spectral_truncation_excludes_higher_modes(left, right, num_modes):
+    simulator = make_simulator(left, right, num_modes=num_modes)
 
-    times = np.linspace(0, 1, 21) * (b - a) ** 2
-    xs = np.linspace(a, b, 101)
+    times = np.linspace(0, 1, 21) * (right - left) ** 2
+    xs = np.linspace(left, right, 101)
 
     def initial_condition(x):
-        return float(analytical_eigenfunction(num_modes + 1, x, a, b))
+        return float(analytical_eigenfunction(num_modes + 1, x, left, right))
 
     result = simulator.simulate(
         initial_condition,
@@ -455,20 +455,23 @@ def test_spectral_truncation_excludes_higher_modes(a, b, num_modes):
     )
 
 
-@pytest.mark.parametrize("a, b", DOMAINS)
+@pytest.mark.parametrize("left, right", DOMAINS)
 @pytest.mark.parametrize("num_modes", [1, 3, 5, 10])
-def test_spectral_truncation_retains_lower_modes(a, b, num_modes):
-    simulator = make_simulator(a, b, num_modes=num_modes)
+def test_spectral_truncation_retains_lower_modes(left, right, num_modes):
+    simulator = make_simulator(left, right, num_modes=num_modes)
 
     rng = np.random.default_rng(42)
     all_coeffs = rng.standard_normal(num_modes + 5)
 
-    times = np.linspace(0, 1, 21) * (b - a) ** 2
-    xs = np.linspace(a, b, 101)
+    times = np.linspace(0, 1, 21) * (right - left) ** 2
+    xs = np.linspace(left, right, 101)
 
     def initial_condition(x):
         return float(
-            sum(coefficient * analytical_eigenfunction(k, x, a, b) for k, coefficient in enumerate(all_coeffs, start=1))
+            sum(
+                coefficient * analytical_eigenfunction(k, x, left, right)
+                for k, coefficient in enumerate(all_coeffs, start=1)
+            )
         )
 
     result = simulator.simulate(
@@ -479,7 +482,7 @@ def test_spectral_truncation_retains_lower_modes(a, b, num_modes):
 
     retained_coeffs = all_coeffs[:num_modes]
 
-    expected = analytical_solution(retained_coeffs, times, xs, a, b, 1.0)
+    expected = analytical_solution(retained_coeffs, times, xs, left, right, 1.0)
 
     assert_allclose(
         result.coeffs[0],
@@ -496,17 +499,17 @@ def test_spectral_truncation_retains_lower_modes(a, b, num_modes):
     )
 
 
-@pytest.mark.parametrize("a, b", DOMAINS)
+@pytest.mark.parametrize("left, right", DOMAINS)
 @pytest.mark.parametrize("num_modes", [1, 3, 5, 10])
-def test_spectral_truncation_consistency(a, b, num_modes):
-    small_simulator = make_simulator(a, b, num_modes=num_modes)
+def test_spectral_truncation_consistency(left, right, num_modes):
+    small_simulator = make_simulator(left, right, num_modes=num_modes)
 
-    large_simulator = make_simulator(a, b, num_modes=num_modes + 5)
+    large_simulator = make_simulator(left, right, num_modes=num_modes + 5)
 
     rng = np.random.default_rng(42)
     initial_coeffs = rng.standard_normal(num_modes + 5)
 
-    times = np.linspace(0, 1, 21) * (b - a) ** 2
+    times = np.linspace(0, 1, 21) * (right - left) ** 2
 
     small_result = small_simulator.simulate(
         initial_coeffs[:num_modes],
@@ -528,19 +531,19 @@ def test_spectral_truncation_consistency(a, b, num_modes):
     )
 
 
-@pytest.mark.parametrize("a, b", DOMAINS)
+@pytest.mark.parametrize("left, right", DOMAINS)
 @pytest.mark.parametrize("refinement", [2, 5, 10])
 @pytest.mark.parametrize("theta", [0.1, 1.0, 5.0])
-def test_deterministic_temporal_refinement(a, b, refinement, theta):
-    simulator = make_simulator(a, b, theta=theta)
+def test_deterministic_temporal_refinement(left, right, refinement, theta):
+    simulator = make_simulator(left, right, theta=theta)
 
     initial_coeffs = np.array([1.0, -2.0, 3.0, -1.0, 0.5])
-    final_time = (b - a) ** 2
+    final_time = (right - left) ** 2
 
     coarse_times = np.linspace(0, final_time, 11)
     fine_times = np.linspace(0, final_time, 10 * refinement + 1)
 
-    xs = np.linspace(a, b, 101)
+    xs = np.linspace(left, right, 101)
 
     coarse = simulator.simulate(
         initial_coeffs,
@@ -576,14 +579,14 @@ def test_deterministic_temporal_refinement(a, b, refinement, theta):
     )
 
 
-@pytest.mark.parametrize("a, b", DOMAINS)
+@pytest.mark.parametrize("left, right", DOMAINS)
 @pytest.mark.parametrize("num_steps", [1, 10, 100])
-def test_deterministic_fixed_step_count(a, b, num_steps):
-    simulator = make_simulator(a, b)
+def test_deterministic_fixed_step_count(left, right, num_steps):
+    simulator = make_simulator(left, right)
 
     initial_coeffs = np.array([1.0, -2.0, 0.5, 3.0, -1.0])
-    final_time = (b - a) ** 2
-    xs = np.linspace(a, b, 101)
+    final_time = (right - left) ** 2
+    xs = np.linspace(left, right, 101)
 
     result = simulator.simulate(
         initial_coeffs,
@@ -594,7 +597,7 @@ def test_deterministic_fixed_step_count(a, b, num_steps):
 
     expected_times = np.linspace(0, final_time, num_steps + 1)
 
-    expected = analytical_solution(initial_coeffs, expected_times, xs, a, b, 1.0)
+    expected = analytical_solution(initial_coeffs, expected_times, xs, left, right, 1.0)
 
     assert_array_equal(result.times, expected_times)
 
@@ -608,11 +611,11 @@ def test_deterministic_fixed_step_count(a, b, num_steps):
 
 @pytest.mark.parametrize("dt", [0.01, 0.1, 0.3, 0.7, 1.0, 2.0])
 def test_deterministic_fixed_time_step(dt):
-    a, b = 0.0, np.pi
-    simulator = make_simulator(a, b)
+    left, right = 0.0, np.pi
+    simulator = make_simulator(left, right)
 
     initial_coeffs = np.array([1.0, -2.0, 0.5, 3.0, -1.0])
-    xs = np.linspace(a, b, 101)
+    xs = np.linspace(left, right, 101)
 
     result = simulator.simulate(
         initial_coeffs,
@@ -621,7 +624,7 @@ def test_deterministic_fixed_time_step(dt):
         dt=dt,
     )
 
-    expected = analytical_solution(initial_coeffs, result.times, xs, a, b, 1.0)
+    expected = analytical_solution(initial_coeffs, result.times, xs, left, right, 1.0)
 
     assert result.times[0] == 0.0
     assert result.times[-1] == 1.0
@@ -634,10 +637,10 @@ def test_deterministic_fixed_time_step(dt):
     )
 
 
-@pytest.mark.parametrize("a, b", DOMAINS)
+@pytest.mark.parametrize("left, right", DOMAINS)
 @pytest.mark.parametrize("theta", [0.1, 1.0, 5.0])
-def test_deterministic_superposition(a, b, theta):
-    simulator = make_simulator(a, b, theta=theta)
+def test_deterministic_superposition(left, right, theta):
+    simulator = make_simulator(left, right, theta=theta)
 
     rng = np.random.default_rng(42)
 
@@ -647,8 +650,8 @@ def test_deterministic_superposition(a, b, theta):
     alpha = 2.5
     beta = -1.5
 
-    times = np.linspace(0, 1, 21) * (b - a) ** 2
-    xs = np.linspace(a, b, 101)
+    times = np.linspace(0, 1, 21) * (right - left) ** 2
+    xs = np.linspace(left, right, 101)
 
     result_1 = simulator.simulate(initial_1, rng, times=times)
 
@@ -670,12 +673,12 @@ def test_deterministic_superposition(a, b, theta):
     )
 
 
-@pytest.mark.parametrize("a, b", DOMAINS)
-def test_deterministic_higher_modes_decay_faster(a, b):
+@pytest.mark.parametrize("left, right", DOMAINS)
+def test_deterministic_higher_modes_decay_faster(left, right):
     num_modes = 10
-    simulator = make_simulator(a, b, num_modes=num_modes)
+    simulator = make_simulator(left, right, num_modes=num_modes)
 
-    times = np.array([0.0, 0.01]) * (b - a) ** 2
+    times = np.array([0.0, 0.01]) * (right - left) ** 2
 
     result = simulator.simulate(
         np.ones(num_modes),
@@ -690,14 +693,14 @@ def test_deterministic_higher_modes_decay_faster(a, b):
     assert np.all(np.diff(final_coeffs) < 0)
 
 
-@pytest.mark.parametrize("a, b", DOMAINS)
-def test_deterministic_long_time_decay(a, b):
-    simulator = make_simulator(a, b)
+@pytest.mark.parametrize("left, right", DOMAINS)
+def test_deterministic_long_time_decay(left, right):
+    simulator = make_simulator(left, right)
 
     initial_coeffs = np.array([1.0, -2.0, 3.0, -1.0, 0.5])
 
-    times = np.array([0.0, 10.0]) * (b - a) ** 2
-    xs = np.linspace(a, b, 101)
+    times = np.array([0.0, 10.0]) * (right - left) ** 2
+    xs = np.linspace(left, right, 101)
 
     result = simulator.simulate(
         initial_coeffs,
@@ -742,13 +745,13 @@ def test_deterministic_independence_from_seed(seed):
     assert_array_equal(actual.coeffs, reference.coeffs)
 
 
-@pytest.mark.parametrize("a, b", DOMAINS)
-def test_deterministic_result_interfaces(a, b):
-    simulator = make_simulator(a, b)
+@pytest.mark.parametrize("left, right", DOMAINS)
+def test_deterministic_result_interfaces(left, right):
+    simulator = make_simulator(left, right)
 
     initial_coeffs = np.array([1.0, -2.0, 3.0, -1.0, 0.5])
-    times = np.linspace(0, 1, 21) * (b - a) ** 2
-    xs = np.linspace(a, b, 31)
+    times = np.linspace(0, 1, 21) * (right - left) ** 2
+    xs = np.linspace(left, right, 31)
 
     result = simulator.simulate(
         initial_coeffs,
@@ -756,7 +759,7 @@ def test_deterministic_result_interfaces(a, b):
         times=times,
     )
 
-    expected = analytical_solution(initial_coeffs, times, xs, a, b, 1.0)
+    expected = analytical_solution(initial_coeffs, times, xs, left, right, 1.0)
 
     assert_allclose(
         result.reconstruct(xs),
@@ -782,23 +785,23 @@ def test_deterministic_result_interfaces(a, b):
         )
 
 
-@pytest.mark.parametrize("a, b", DOMAINS)
-def test_deterministic_spatial_rescaling(a, b):
+@pytest.mark.parametrize("left, right", DOMAINS)
+def test_deterministic_spatial_rescaling(left, right):
     reference_simulator = make_simulator(0.0, np.pi)
 
-    physical_simulator = make_simulator(a, b)
+    physical_simulator = make_simulator(left, right)
 
     initial_coeffs = np.array([1.0, -2.0, 3.0, -1.0, 0.5])
 
     reference_times = np.linspace(0, 1, 21)
     reference_xs = np.linspace(0, np.pi, 101)
 
-    length = b - a
+    length = right - left
 
     physical_times = reference_times * (length / np.pi) ** 2
-    physical_xs = a + length * reference_xs / np.pi
-    physical_xs[0] = a
-    physical_xs[-1] = b
+    physical_xs = left + length * reference_xs / np.pi
+    physical_xs[0] = left
+    physical_xs[-1] = right
 
     reference = reference_simulator.simulate(
         initial_coeffs,
@@ -829,14 +832,14 @@ def test_deterministic_spatial_rescaling(a, b):
     )
 
 
-def analytical_modal_moments(initial_coeffs, times, a, b, theta, sigma, eigenvalues):
+def analytical_modal_moments(initial_coeffs, times, left, right, theta, sigma, eigenvalues):
     initial_coeffs = np.asarray(initial_coeffs, dtype=float)
     times = np.asarray(times, dtype=float)
 
     elapsed = times - times[0]
     ks = np.arange(1, initial_coeffs.size + 1)
 
-    rates = theta * (ks * np.pi / (b - a)) ** 2
+    rates = theta * (ks * np.pi / (right - left)) ** 2
 
     q = np.array(
         [eigenvalues(int(k)) for k in ks],
@@ -852,8 +855,8 @@ def analytical_modal_moments(initial_coeffs, times, a, b, theta, sigma, eigenval
     return means, variances
 
 
-def analytical_basis_matrix(xs, a, b, num_modes):
-    return np.column_stack([analytical_eigenfunction(k, xs, a, b) for k in range(1, num_modes + 1)])
+def analytical_basis_matrix(xs, left, right, num_modes):
+    return np.column_stack([analytical_eigenfunction(k, xs, left, right) for k in range(1, num_modes + 1)])
 
 
 def sample_paths(
@@ -986,7 +989,7 @@ NOISE_MODELS = [
 def transient_ensemble(request):
     eigenvalues = request.param
 
-    a, b = 0.0, np.pi
+    left, right = 0.0, np.pi
     theta = 0.7
     sigma = 1.3
     num_modes = 5
@@ -995,11 +998,11 @@ def transient_ensemble(request):
 
     times = np.array([0.0, 0.01, 0.1, 0.4, 1.0])
 
-    xs = np.array([a, 0.2, 0.7, 1.3, 2.1, b])
+    xs = np.array([left, 0.2, 0.7, 1.3, 2.1, right])
 
     simulator = make_simulator(
-        a,
-        b,
+        left,
+        right,
         num_modes=num_modes,
         theta=theta,
         sigma=sigma,
@@ -1016,16 +1019,16 @@ def transient_ensemble(request):
     means, variances = analytical_modal_moments(
         initial_coeffs,
         times,
-        a,
-        b,
+        left,
+        right,
         theta,
         sigma,
         eigenvalues,
     )
 
-    basis = analytical_basis_matrix(xs, a, b, num_modes)
+    basis = analytical_basis_matrix(xs, left, right, num_modes)
 
-    rates = theta * (np.arange(1, num_modes + 1) * np.pi / (b - a)) ** 2
+    rates = theta * (np.arange(1, num_modes + 1) * np.pi / (right - left)) ** 2
 
     return {
         "modal_paths": modal_paths,
@@ -1322,7 +1325,7 @@ def test_stochastic_unforced_modes(transient_ensemble):
 
 
 @pytest.mark.parametrize(
-    "a, b",
+    "left, right",
     [
         (0.0, np.pi),
         (0.0, 1.0),
@@ -1338,12 +1341,12 @@ def test_stochastic_unforced_modes(transient_ensemble):
         (3.0, 2.0),
     ],
 )
-def test_stochastic_domain_and_parameter_scaling(a, b, theta, sigma):
+def test_stochastic_domain_and_parameter_scaling(left, right, theta, sigma):
     num_modes = 3
 
     simulator = make_simulator(
-        a,
-        b,
+        left,
+        right,
         num_modes=num_modes,
         theta=theta,
         sigma=sigma,
@@ -1352,9 +1355,9 @@ def test_stochastic_domain_and_parameter_scaling(a, b, theta, sigma):
 
     initial_coeffs = np.array([1.0, -2.0, 0.5])
 
-    times = np.array([0.0, 0.01, 0.1, 0.5]) * (b - a) ** 2
+    times = np.array([0.0, 0.01, 0.1, 0.5]) * (right - left) ** 2
 
-    xs = np.linspace(a, b, 5)
+    xs = np.linspace(left, right, 5)
 
     modal_paths, spatial_paths = sample_paths(
         simulator,
@@ -1366,14 +1369,14 @@ def test_stochastic_domain_and_parameter_scaling(a, b, theta, sigma):
     means, variances = analytical_modal_moments(
         initial_coeffs,
         times,
-        a,
-        b,
+        left,
+        right,
         theta,
         sigma,
         colored_noise,
     )
 
-    basis = analytical_basis_matrix(xs, a, b, num_modes)
+    basis = analytical_basis_matrix(xs, left, right, num_modes)
 
     assert_gaussian_means(
         modal_paths,
@@ -1401,20 +1404,20 @@ def test_stochastic_domain_and_parameter_scaling(a, b, theta, sigma):
 @pytest.mark.parametrize("eigenvalues", NOISE_MODELS)
 @pytest.mark.parametrize("theta", [0.5, 2.0])
 def test_stochastic_long_time_stationary_limit(eigenvalues, theta):
-    a, b = 0.0, np.pi
+    left, right = 0.0, np.pi
     sigma = 1.5
     num_modes = 5
 
     simulator = make_simulator(
-        a,
-        b,
+        left,
+        right,
         num_modes=num_modes,
         theta=theta,
         sigma=sigma,
         eigenvalues=eigenvalues,
     )
 
-    rates = theta * (np.arange(1, num_modes + 1) * np.pi / (b - a)) ** 2
+    rates = theta * (np.arange(1, num_modes + 1) * np.pi / (right - left)) ** 2
 
     q = np.array([eigenvalues(k) for k in range(1, num_modes + 1)])
 
@@ -1426,7 +1429,7 @@ def test_stochastic_long_time_stationary_limit(eigenvalues, theta):
 
     initial_coeffs = np.array([2.0, -1.0, 0.5, 3.0, -2.0])
 
-    xs = np.linspace(a, b, 7)
+    xs = np.linspace(left, right, 7)
 
     modal_paths, spatial_paths = sample_paths(
         simulator,
@@ -1440,7 +1443,7 @@ def test_stochastic_long_time_stationary_limit(eigenvalues, theta):
     final_modal_samples = modal_paths[:, -1, :]
     final_spatial_samples = spatial_paths[:, -1, :]
 
-    basis = analytical_basis_matrix(xs, a, b, num_modes)
+    basis = analytical_basis_matrix(xs, left, right, num_modes)
 
     spatial_covariance = basis @ np.diag(stationary_variances) @ basis.T
 
@@ -1471,21 +1474,21 @@ def test_stochastic_long_time_stationary_limit(eigenvalues, theta):
 def stationary_ensemble(request):
     eigenvalues = request.param
 
-    a, b = 0.0, np.pi
+    left, right = 0.0, np.pi
     theta = 0.8
     sigma = 1.2
     num_modes = 4
 
     simulator = make_simulator(
-        a,
-        b,
+        left,
+        right,
         num_modes=num_modes,
         theta=theta,
         sigma=sigma,
         eigenvalues=eigenvalues,
     )
 
-    rates = theta * (np.arange(1, num_modes + 1) * np.pi / (b - a)) ** 2
+    rates = theta * (np.arange(1, num_modes + 1) * np.pi / (right - left)) ** 2
 
     q = np.array([eigenvalues(k) for k in range(1, num_modes + 1)])
 
@@ -1605,14 +1608,14 @@ def test_stochastic_stationary_expected_energy(
     [white_noise, colored_noise],
 )
 def test_stochastic_temporal_refinement(refinement, eigenvalues):
-    a, b = 0.0, np.pi
+    left, right = 0.0, np.pi
     theta = 0.7
     sigma = 1.2
     num_modes = 3
 
     simulator = make_simulator(
-        a,
-        b,
+        left,
+        right,
         num_modes=num_modes,
         theta=theta,
         sigma=sigma,
@@ -1644,8 +1647,8 @@ def test_stochastic_temporal_refinement(refinement, eigenvalues):
     means, variances = analytical_modal_moments(
         initial_coeffs,
         coarse_times,
-        a,
-        b,
+        left,
+        right,
         theta,
         sigma,
         eigenvalues,
@@ -1693,7 +1696,7 @@ def test_stochastic_temporal_refinement(refinement, eigenvalues):
         variance_standard_error,
     )
 
-    rates = theta * (np.arange(1, num_modes + 1) * np.pi / (b - a)) ** 2
+    rates = theta * (np.arange(1, num_modes + 1) * np.pi / (right - left)) ** 2
 
     for k in range(num_modes):
         expected_covariance = np.empty((coarse_times.size, coarse_times.size))
@@ -1717,14 +1720,14 @@ def test_stochastic_temporal_refinement(refinement, eigenvalues):
 
 @pytest.mark.parametrize("eigenvalues", NOISE_MODELS)
 def test_stochastic_callable_initial_condition(eigenvalues):
-    a, b = -1.0, 2.0
+    left, right = -1.0, 2.0
     theta = 0.9
     sigma = 1.1
     num_modes = 3
 
     simulator = make_simulator(
-        a,
-        b,
+        left,
+        right,
         num_modes=num_modes,
         theta=theta,
         sigma=sigma,
@@ -1736,7 +1739,7 @@ def test_stochastic_callable_initial_condition(eigenvalues):
     def initial_condition(x):
         return float(
             sum(
-                coefficient * analytical_eigenfunction(k, x, a, b)
+                coefficient * analytical_eigenfunction(k, x, left, right)
                 for k, coefficient in enumerate(initial_coeffs, start=1)
             )
         )
@@ -1763,7 +1766,7 @@ def test_stochastic_callable_initial_condition(eigenvalues):
         atol=ATOL,
     )
 
-    xs = np.linspace(a, b, 101)
+    xs = np.linspace(left, right, 101)
 
     assert_allclose(
         callable_result.reconstruct(xs),
@@ -1855,7 +1858,7 @@ def test_stochastic_initial_condition_superposition(
 
 
 @pytest.mark.parametrize(
-    "a, b",
+    "left, right",
     [
         (0.0, 1.0),
         (-1.0, 1.0),
@@ -1863,8 +1866,8 @@ def test_stochastic_initial_condition_superposition(
         (0.0, 0.001),
     ],
 )
-def test_stochastic_spatial_rescaling(a, b):
-    length = b - a
+def test_stochastic_spatial_rescaling(left, right):
+    length = right - left
 
     reference_simulator = make_simulator(
         0.0,
@@ -1874,8 +1877,8 @@ def test_stochastic_spatial_rescaling(a, b):
     )
 
     physical_simulator = make_simulator(
-        a,
-        b,
+        left,
+        right,
         sigma=np.pi / length,
         eigenvalues=colored_noise,
     )
@@ -1888,10 +1891,10 @@ def test_stochastic_spatial_rescaling(a, b):
 
     reference_xs = np.linspace(0, np.pi, 101)
 
-    physical_xs = a + length * reference_xs / np.pi
+    physical_xs = left + length * reference_xs / np.pi
 
-    physical_xs[0] = a
-    physical_xs[-1] = b
+    physical_xs[0] = left
+    physical_xs[-1] = right
 
     reference = reference_simulator.simulate(
         initial_coeffs,

@@ -29,7 +29,7 @@ class SineBasis:
     @property
     def is_orthonormal(self) -> bool:
         """Check if the sine basis functions are orthonormal on the given domain."""
-        return True  # Sine basis functions are orthonormal on the interval [a, b]
+        return True  # Sine basis functions are orthonormal on the interval [left, right]
 
     def _valid_coords(self, xs: ArrayLike) -> np.ndarray:
         """Validate that xs are within the domain and return them as a numpy array."""
@@ -81,7 +81,7 @@ class SineBasis:
             return f(x) * self.evaluate(k, x)
 
         for k in range(1, num_modes + 1):
-            integral, _error = quad(integrand, self._domain.a, self._domain.b, args=(k,))
+            integral, _error = quad(integrand, self._domain.left, self._domain.right, args=(k,))
             coeffs[k - 1] = integral
 
         return valid_real_array("coeffs", coeffs)

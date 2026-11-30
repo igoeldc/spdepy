@@ -96,7 +96,7 @@ We retain 50 spectral modes, simulate over the temporal interval $[0,1]$ with a 
 ### 2. Define the Domain and Differential Operator
 
 ```python
-domain = spde.Interval(a=0, b=np.pi)
+domain = spde.Interval(left=0, right=np.pi)
 boundary_conditions = spde.Dirichlet()
 
 laplacian = spde.Laplacian(
@@ -166,7 +166,7 @@ The simulator returns a `SimulationResult` object containing the simulated spect
 ### 6. Visualize the Solution
 
 ```python
-spatial_points = np.linspace(domain.a, domain.b, NUM_X)
+spatial_points = np.linspace(domain.left, domain.right, NUM_X)
 
 spde.plot_heatmap(result=result, xs=spatial_points)
 plt.show()

@@ -63,7 +63,7 @@ from matplotlib import pyplot as plt
 
 import spdepy as spde
 
-domain = spde.Interval(a=0, b=np.pi)
+domain = spde.Interval(left=0, right=np.pi)
 boundary_conditions = spde.Dirichlet()
 
 laplacian = spde.Laplacian(
@@ -96,7 +96,7 @@ result = simulator.simulate(
     dt=0.01,
 )
 
-spatial_points = np.linspace(domain.a, domain.b, 201)
+spatial_points = np.linspace(domain.left, domain.right, 201)
 
 spde.plot_heatmap(
     result=result,

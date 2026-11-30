@@ -13,7 +13,7 @@ $$
 The solution can be reconstructed at user-specified spatial coordinates.
 
 ```python
-spatial_points = np.linspace(domain.a, domain.b, NUM_X)
+spatial_points = np.linspace(domain.left, domain.right, NUM_X)
 
 solution = result.reconstruct(spatial_points)
 ```

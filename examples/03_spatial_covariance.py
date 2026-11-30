@@ -18,7 +18,7 @@ NUM_X = 201
 SEED = 42
 
 # Construct the spatial domain, boundary conditions, and Laplacian
-domain = spde.Interval(a=0, b=np.pi)
+domain = spde.Interval(left=0, right=np.pi)
 boundary_conditions = spde.Dirichlet()
 laplacian = spde.Laplacian(domain=domain, boundary_conditions=boundary_conditions)
 
@@ -86,7 +86,7 @@ for eigenvalues in covariance_functions:
     results.append(result)
 
 # Reconstruct the solutions on a common spatial grid
-spatial_points = np.linspace(domain.a, domain.b, NUM_X)
+spatial_points = np.linspace(domain.left, domain.right, NUM_X)
 
 solutions = [result.reconstruct(spatial_points) for result in results]
 

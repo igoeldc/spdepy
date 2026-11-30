@@ -1091,8 +1091,8 @@ def test_drift_reconstruction(model):
     coeffs = rng.standard_normal(model.num_modes)
 
     xs = np.linspace(
-        model.domain.a,
-        model.domain.b,
+        model.domain.left,
+        model.domain.right,
         101,
     )
 

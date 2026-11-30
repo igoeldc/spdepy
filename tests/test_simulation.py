@@ -17,14 +17,14 @@ from spdepy.temporal import ExactLinear
 
 
 def make_simulator(
-    a=0.0,
-    b=np.pi,
+    left=0.0,
+    right=np.pi,
     num_modes=5,
     theta=1.0,
     sigma=1.0,
     eigenvalues=lambda k: 1.0,
 ):
-    domain = Interval(a, b)
+    domain = Interval(left, right)
     basis = SineBasis(domain)
     operator = Laplacian(domain, Dirichlet())
     covariance = SpectralCovariance(basis, eigenvalues)
@@ -203,17 +203,17 @@ def test_single_time_does_not_consume_rng(simulator, x0):
 )
 @pytest.mark.parametrize("use_interval", [False, True])
 def test_times_from_dt(simulator, x0, rng, t_span, dt, expected, use_interval):
-    a, b = t_span
+    left, right = t_span
 
     if use_interval:
-        t_span = Interval(a, b)
+        t_span = Interval(left, right)
 
     result = simulator.simulate(x0, rng, t_span=t_span, dt=dt)
     times, trajectory = result.times, result.coeffs
 
     assert_allclose(times, expected, rtol=1e-14, atol=1e-15)
-    assert times[0] == a
-    assert times[-1] == b
+    assert times[0] == left
+    assert times[-1] == right
     assert np.all(np.diff(times) > 0)
     assert trajectory.shape == (len(expected), simulator.num_modes)
 
@@ -239,16 +239,16 @@ def test_dt_exact_binary_multiple(simulator, x0, rng):
 
 
 def test_dt_endpoint_rounding_overshoot(simulator, x0, rng):
-    a = -0.3
-    b = 0.1
+    left = -0.3
+    right = 0.1
     dt = 0.4
 
-    assert a + dt > b
+    assert left + dt > right
 
-    result = simulator.simulate(x0, rng, t_span=(a, b), dt=dt)
+    result = simulator.simulate(x0, rng, t_span=(left, right), dt=dt)
     times = result.times
 
-    assert_array_equal(times, [a, b])
+    assert_array_equal(times, [left, right])
 
 
 @pytest.mark.parametrize("dt", [0, -1, -0.01, np.nan, np.inf, -np.inf])
@@ -277,20 +277,20 @@ def test_invalid_dt_types(simulator, x0, rng, dt):
 )
 @pytest.mark.parametrize("num_steps", [1, 2, 3, 10, 100])
 def test_times_from_num_steps(simulator, x0, rng, t_span, num_steps):
-    a, b = t_span.bounds if isinstance(t_span, Interval) else t_span
+    left, right = t_span.bounds if isinstance(t_span, Interval) else t_span
 
     result = simulator.simulate(x0, rng, t_span=t_span, num_steps=num_steps)
     times, trajectory = result.times, result.coeffs
 
     assert len(times) == num_steps + 1
-    assert times[0] == a
-    assert times[-1] == b
+    assert times[0] == left
+    assert times[-1] == right
 
-    assert_array_equal(times, np.linspace(a, b, num_steps + 1))
+    assert_array_equal(times, np.linspace(left, right, num_steps + 1))
 
     assert_allclose(
         np.diff(times),
-        (b - a) / num_steps,
+        (right - left) / num_steps,
         rtol=1e-12,
         atol=0,
     )
@@ -389,20 +389,20 @@ def test_all_time_specification_combinations(
 
 
 def test_unrepresentable_num_steps_grid(simulator, x0, rng):
-    a = 1.0
-    b = np.nextafter(a, np.inf)
+    left = 1.0
+    right = np.nextafter(left, np.inf)
 
     with pytest.raises(ValueError):
-        simulator.simulate(x0, rng, t_span=(a, b), num_steps=2)
+        simulator.simulate(x0, rng, t_span=(left, right), num_steps=2)
 
 
 def test_unrepresentable_dt_grid(simulator, x0, rng):
-    a = 1.0
-    b = np.nextafter(a, np.inf)
-    dt = (b - a) / 2
+    left = 1.0
+    right = np.nextafter(left, np.inf)
+    dt = (right - left) / 2
 
     with pytest.raises(ValueError):
-        simulator.simulate(x0, rng, t_span=(a, b), dt=dt)
+        simulator.simulate(x0, rng, t_span=(left, right), dt=dt)
 
 
 @pytest.mark.parametrize(
@@ -465,7 +465,7 @@ def test_invalid_initial_coefficient_types(simulator, rng, initial_condition):
 
 
 @pytest.mark.parametrize(
-    "a, b",
+    "left, right",
     [
         (0.0, np.pi),
         (0.0, 1.0),
@@ -476,8 +476,8 @@ def test_invalid_initial_coefficient_types(simulator, rng, initial_condition):
     ],
 )
 @pytest.mark.parametrize("mode", [1, 2, 3, 4, 5])
-def test_callable_initial_single_mode(a, b, mode):
-    simulator = make_simulator(a=a, b=b)
+def test_callable_initial_single_mode(left, right, mode):
+    simulator = make_simulator(left=left, right=right)
     basis = simulator.model.eigenbasis
 
     def initial_condition(x: float) -> float:
@@ -605,7 +605,7 @@ def test_coefficients_do_not_trigger_projection(simulator, x0, rng, monkeypatch)
 
 
 @pytest.mark.parametrize(
-    "a, b",
+    "left, right",
     [
         (0.0, np.pi),
         (0.0, 1.0),
@@ -627,10 +627,10 @@ def test_coefficients_do_not_trigger_projection(simulator, x0, rng, monkeypatch)
         np.linspace(0.0, 1.0, 21),
     ],
 )
-def test_deterministic_analytical_solution(a, b, num_modes, theta, times):
+def test_deterministic_analytical_solution(left, right, num_modes, theta, times):
     simulator = make_simulator(
-        a=a,
-        b=b,
+        left=left,
+        right=right,
         num_modes=num_modes,
         theta=theta,
         sigma=0.0,
@@ -642,7 +642,7 @@ def test_deterministic_analytical_solution(a, b, num_modes, theta, times):
     times, trajectory = result.times, result.coeffs
 
     k = np.arange(1, num_modes + 1)
-    drift = -theta * (k * np.pi / (b - a)) ** 2
+    drift = -theta * (k * np.pi / (right - left)) ** 2
 
     expected = x0[None, :] * np.exp((times - times[0])[:, None] * drift[None, :])
 
